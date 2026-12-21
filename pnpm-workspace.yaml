@@ -1,0 +1,5 @@
+# Supply-chain guards. Most npm attacks publish a poisoned version and are
+# caught within days, so new versions wait 7 days (10080 minutes) before use.
+# pnpm 10 also blocks every dependency's install scripts unless listed here.
+minimumReleaseAge: 10080
+onlyBuiltDependencies: []
