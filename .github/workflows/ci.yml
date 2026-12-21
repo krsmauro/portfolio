@@ -19,7 +19,7 @@ concurrency:
 env:
   PROJECT_ID: maurokraus-dc0f4
   # Printed by deploy/setup-google.sh.
-  WIF_PROVIDER: projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/portfolio
+  WIF_PROVIDER: projects/198813521882/locations/global/workloadIdentityPools/github/providers/portfolio
   DEPLOY_SA: github-deploy@maurokraus-dc0f4.iam.gserviceaccount.com
   FIREBASE_TOOLS: firebase-tools@15.39.0
 
