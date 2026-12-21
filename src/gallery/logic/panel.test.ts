@@ -22,7 +22,7 @@ describe("standingSpot", () => {
   it("stands in front of a piece on the east wall, inside the room", () => {
     const piece: Piece = {
       id: "x",
-      kind: "project",
+      kind: "job",
       index: 0,
       center: [5.97, 1.75, -3.5],
       rotationY: -Math.PI / 2,

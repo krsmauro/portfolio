@@ -1,35 +1,33 @@
 import type { Ref } from "react";
+import { about } from "../content/about";
+import { jobs } from "../content/jobs";
 import { paintings } from "../content/paintings";
-import { projects } from "../content/projects";
 import { Intro } from "./Intro";
+import { JobEntry } from "./JobEntry";
+import { Links } from "./Links";
 import { PaintingEntry } from "./PaintingEntry";
-import { ProjectEntry } from "./ProjectEntry";
+import { Sections } from "./Sections";
 
 type Props = {
   isHidden: boolean;
-  canEnterGallery: boolean;
-  onEnterGallery: () => void;
-  onPrefetchGallery: () => void;
-  enterButtonRef: Ref<HTMLButtonElement>;
+  canShowGallery: boolean;
+  onOpenGallery: () => void;
+  openButtonRef: Ref<HTMLButtonElement>;
 };
 
-/** Every project and painting as plain HTML. It loads first and needs no WebGL. */
-export function ListView({ isHidden, canEnterGallery, onEnterGallery, onPrefetchGallery, enterButtonRef }: Props) {
+/** Every job and painting as plain HTML. It needs no WebGL. */
+export function ListView({ isHidden, canShowGallery, onOpenGallery, openButtonRef }: Props) {
   return (
     <main className="list" hidden={isHidden}>
-      <Intro
-        canEnterGallery={canEnterGallery}
-        onEnterGallery={onEnterGallery}
-        onPrefetchGallery={onPrefetchGallery}
-        enterButtonRef={enterButtonRef}
-      />
+      <Intro canShowGallery={canShowGallery} onOpenGallery={onOpenGallery} openButtonRef={openButtonRef} />
       <section aria-labelledby="work">
         <h2 className="section-title" id="work">
           Work
         </h2>
-        {projects.map((project, i) => (
-          <ProjectEntry key={project.id} project={project} number={i + 1} />
+        {jobs.map((job) => (
+          <JobEntry key={job.id} job={job} />
         ))}
+        <p className="education">{about.education}</p>
       </section>
       <section aria-labelledby="paintings">
         <h2 className="section-title" id="paintings">
@@ -41,8 +39,14 @@ export function ListView({ isHidden, canEnterGallery, onEnterGallery, onPrefetch
           ))}
         </ul>
       </section>
+      <section aria-labelledby="colophon" className="colophon">
+        <h2 className="section-title" id="colophon">
+          This site
+        </h2>
+        <Sections sections={about.sections} stack={about.stack} headingLevel={4} />
+      </section>
       <footer className="list-footer">
-        <a href="https://github.com/krsmauro">github.com/krsmauro</a>
+        <Links links={about.links} />
       </footer>
     </main>
   );

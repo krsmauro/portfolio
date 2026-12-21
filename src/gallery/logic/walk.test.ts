@@ -21,13 +21,19 @@ describe("stepWalker", () => {
     const next = stepWalker(walker(), { forward: 1, turn: 0 }, 0.5, world);
     expect(next.position.x).toBeCloseTo(0);
     expect(next.position.z).toBeCloseTo(5 - WALK_SPEED * 0.5);
-    expect(next.speed).toBe(WALK_SPEED);
+    expect(next.speed).toBeCloseTo(WALK_SPEED);
   });
 
   it("walks backward more slowly than forward", () => {
     const next = stepWalker(walker(), { forward: -1, turn: 0 }, 0.5, world);
     expect(next.position.z - 5).toBeGreaterThan(0);
     expect(next.position.z - 5).toBeLessThan(WALK_SPEED * 0.5);
+    expect(next.speed).toBeLessThan(0);
+  });
+
+  it("reports no speed while pushing against a wall, so the legs stop", () => {
+    const end = run(walker({ position: { x: 0, z: -7.6 } }), 3, { forward: 1, turn: 0 });
+    expect(end.speed).toBeCloseTo(0);
   });
 
   it("turns left with a positive turn", () => {
@@ -42,9 +48,8 @@ describe("stepWalker", () => {
   });
 
   it("reaches a clicked point, then stops and clears the target", () => {
-    const end = run(walker({ target: { x: 3, z: 3 } }), 120);
-    expect(end.position.x).toBeCloseTo(3, 1);
-    expect(end.position.z).toBeCloseTo(3, 1);
+    const end = run(walker({ target: { x: 3, z: 3 } }), 240);
+    expect(Math.hypot(end.position.x - 3, end.position.z - 3)).toBeLessThan(0.08);
     expect(end.target).toBeNull();
     expect(end.speed).toBe(0);
   });

@@ -2,7 +2,8 @@ import { forwardOf, headingTo, turnToward } from "./angles";
 import { collide } from "./collide";
 import type { Input, Vec2, Walker, World } from "./types";
 
-export const WALK_SPEED = 2.6;
+/** A brisk walk, in meters per second. The gait's stride is tuned to it. */
+export const WALK_SPEED = 1.8;
 export const TURN_SPEED = 2.4;
 const BACKWARD_FACTOR = 0.6;
 const ARRIVED = 0.08;
@@ -13,7 +14,10 @@ function steer(w: Walker, input: Input, dt: number, world: World): Walker {
   const speed = input.forward * WALK_SPEED * (input.forward < 0 ? BACKWARD_FACTOR : 1);
   const f = forwardOf(heading);
   const moved = { x: w.position.x + f.x * speed * dt, z: w.position.z + f.z * speed * dt };
-  return { position: collide(moved, world), heading, target: null, speed: Math.abs(speed) };
+  const position = collide(moved, world);
+  // The speed actually made along the heading: negative backward, zero against a wall.
+  const made = ((position.x - w.position.x) * f.x + (position.z - w.position.z) * f.z) / dt;
+  return { position, heading, target: null, speed: made };
 }
 
 /** Click or tap: walk straight to the target, turning to face it. */

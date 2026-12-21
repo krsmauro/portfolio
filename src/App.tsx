@@ -5,39 +5,35 @@ import { hasWebGL } from "./lib/hasWebGL";
 import { ListView } from "./list/ListView";
 import { LoadingScreen } from "./LoadingScreen";
 
-const loadGallery = () => import("./gallery/Gallery");
-const Gallery = lazy(loadGallery);
+const Gallery = lazy(() => import("./gallery/Gallery"));
 
-/** Starts downloading the 3D code when the visitor shows intent. */
-function prefetchGallery() {
-  // A failed prefetch needs no handling here: React.lazy tries again on click
-  // and the error boundary reports it then.
-  loadGallery().catch(() => undefined);
-}
-
+/**
+ * Opens straight into the 3D gallery when the browser can draw it. The list
+ * holds the same content as plain HTML: the fallback, and a view of its own.
+ */
 export function App() {
-  const [canEnterGallery] = useState(hasWebGL);
-  const [isGalleryOpen, setGalleryOpen] = useState(false);
-  const enterButtonRef = useRef<HTMLButtonElement>(null);
+  const [canShowGallery] = useState(hasWebGL);
+  const [isGalleryOpen, setGalleryOpen] = useState(canShowGallery);
+  const openButtonRef = useRef<HTMLButtonElement>(null);
 
-  function exitGallery() {
+  function showList() {
     flushSync(() => setGalleryOpen(false));
-    enterButtonRef.current?.focus();
+    window.scrollTo(0, 0);
+    openButtonRef.current?.focus();
   }
 
   return (
     <>
       <ListView
         isHidden={isGalleryOpen}
-        canEnterGallery={canEnterGallery}
-        onEnterGallery={() => setGalleryOpen(true)}
-        onPrefetchGallery={prefetchGallery}
-        enterButtonRef={enterButtonRef}
+        canShowGallery={canShowGallery}
+        onOpenGallery={() => setGalleryOpen(true)}
+        openButtonRef={openButtonRef}
       />
       {isGalleryOpen ? (
-        <GalleryErrorBoundary onExit={exitGallery}>
-          <Suspense fallback={<LoadingScreen progress={null} />}>
-            <Gallery onExit={exitGallery} />
+        <GalleryErrorBoundary onExit={showList}>
+          <Suspense fallback={<LoadingScreen progress={null} onSkip={showList} />}>
+            <Gallery onExit={showList} />
           </Suspense>
         </GalleryErrorBoundary>
       ) : null}

@@ -14,8 +14,8 @@ type Props = {
   focused: Piece | null;
 };
 
-/** High at the entrance, looking at the wall title. The camera glides down from here. */
-const ENTRANCE: Pose = { eye: [0, 3.3, 7.6], target: [0, 2.7, -8] };
+/** High in the doorway, looking down the room at the far wall. The camera glides down from here. */
+const ENTRANCE: Pose = { eye: [0, 3.2, 8.6], target: [0, 2.4, -9] };
 const FOLLOW_LAMBDA = 3.5;
 const FLY_SECONDS = 1.1;
 

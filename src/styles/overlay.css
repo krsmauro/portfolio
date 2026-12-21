@@ -43,3 +43,22 @@
     transition: none;
   }
 }
+
+.loading-title {
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.link-button {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ochre);
+  font: inherit;
+  font-size: var(--text-body);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}

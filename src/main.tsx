@@ -5,6 +5,7 @@ import "@fontsource-variable/source-serif-4";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/list.css";
+import "./styles/entry.css";
 import "./styles/intro.css";
 import "./styles/overlay.css";
 import { App } from "./App";

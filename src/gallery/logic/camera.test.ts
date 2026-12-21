@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dampPose, followPose, keepEyeInRoom, mixPose } from "./camera";
 import { focusPose, type View } from "./focus";
+import { ROOM } from "./room";
 import type { Piece } from "./types";
 
 const painting: Piece = {
@@ -22,8 +23,8 @@ describe("followPose", () => {
   });
 
   it("keeps the camera inside the room when the figure backs into a wall", () => {
-    const pose = keepEyeInRoom(followPose({ x: 0, z: 7.6 }, 0));
-    expect(pose.eye[2]).toBeLessThanOrEqual(8 - 0.25);
+    const pose = keepEyeInRoom(followPose({ x: 0, z: ROOM.depth / 2 - 0.4 }, 0));
+    expect(pose.eye[2]).toBeLessThanOrEqual(ROOM.depth / 2 - 0.25);
   });
 });
 

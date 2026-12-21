@@ -20,7 +20,7 @@ export type Walker = {
   heading: number;
   /** Where a click or tap sent the figure, or null. */
   target: Vec2 | null;
-  /** Meters per second this frame, used to swing the legs. */
+  /** Meters per second this frame along the heading: negative when backing up. Drives the gait. */
   speed: number;
 };
 
@@ -30,9 +30,10 @@ export type Input = { forward: number; turn: number };
 /** Where the camera stands and what it looks at. */
 export type Pose = { eye: Vec3; target: Vec3 };
 
-export type PieceKind = "project" | "painting";
+/** A job's framed logo, a painting, the featured video installation, or the about panel. */
+export type PieceKind = "job" | "painting" | "featured" | "about";
 
-/** A framed work placed on a wall. */
+/** A work placed on a wall. width and height are what the camera frames. */
 export type Piece = {
   id: string;
   kind: PieceKind;

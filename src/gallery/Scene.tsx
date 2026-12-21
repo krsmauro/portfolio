@@ -1,25 +1,31 @@
 import { useEffect } from "react";
-import { Artwork } from "./Artwork";
 import { CameraRig } from "./CameraRig";
-import { Figure } from "./Figure";
+import { Mannequin } from "./figure/Mannequin";
+import { Lighting } from "./lighting/Lighting";
 import { WORLD } from "./logic/room";
 import { standingSpot } from "./logic/standingSpot";
-import { findPiece, galleryPieces } from "./pieces";
-import { Room } from "./Room";
+import { findPiece } from "./pieces";
+import { Bench } from "./room/Bench";
+import { Ceiling } from "./room/Ceiling";
+import { Doorway } from "./room/Doorway";
+import { Floor } from "./room/Floor";
+import { useSurfaceTextures } from "./room/useSurfaceTextures";
+import { Walls } from "./room/Walls";
 import type { Theme } from "./theme";
-import { useGalleryTextures } from "./useGalleryTextures";
 import { useWalker } from "./useWalker";
+import { Works } from "./works/Works";
 
 type Props = {
   theme: Theme;
   focusedId: string | null;
+  isLowPower: boolean;
   onSelect: (id: string) => void;
   /** Called once everything has loaded and the room is drawn. */
   onReady: () => void;
 };
 
-export function Scene({ theme, focusedId, onSelect, onReady }: Props) {
-  const textures = useGalleryTextures(galleryPieces, theme);
+export function Scene({ theme, focusedId, isLowPower, onSelect, onReady }: Props) {
+  const surfaces = useSurfaceTextures();
   const focused = focusedId ? findPiece(focusedId) : null;
   const { walker, walkTo, placeAt } = useWalker(WORLD, focused !== null);
 
@@ -34,25 +40,14 @@ export function Scene({ theme, focusedId, onSelect, onReady }: Props) {
 
   return (
     <>
-      <ambientLight intensity={1.2} />
-      <hemisphereLight args={[theme.plaster, theme.floor, 0.9]} />
-      <Room theme={theme} titleTexture={textures.title} onFloorClick={walkTo} />
-      {galleryPieces.map((piece) => {
-        const picture = textures.art.get(piece.id);
-        const plaque = textures.plaques.get(piece.id);
-        if (!picture || !plaque) throw new Error(`No textures for ${piece.id}`);
-        return (
-          <Artwork
-            key={piece.id}
-            piece={piece}
-            picture={picture}
-            plaque={plaque}
-            frameColor={theme.ink}
-            onSelect={onSelect}
-          />
-        );
-      })}
-      <Figure walker={walker} theme={theme} isHidden={focused !== null} />
+      <Lighting isLowPower={isLowPower} />
+      <Floor textures={surfaces} isLowPower={isLowPower} onFloorClick={walkTo} />
+      <Walls textures={surfaces} color={theme.wall} />
+      <Ceiling color={theme.plaster} />
+      <Doorway />
+      <Bench textures={surfaces} />
+      <Works theme={theme} onSelect={onSelect} />
+      <Mannequin walker={walker} textures={surfaces} isHidden={focused !== null} />
       <CameraRig walker={walker} focused={focused} />
     </>
   );

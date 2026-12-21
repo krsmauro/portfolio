@@ -1,18 +1,51 @@
-/** A color token from src/styles/tokens.css, used as a poster ground. */
-export type Tone = "ink" | "ember" | "ochre" | "ridge";
+/** A company logo, shown as a framed print in the gallery and next to the job in the list. */
+export type Logo = {
+  src: string;
+  /** "paper" for logos in color, "ink" for logos drawn in white. */
+  ground: "paper" | "ink";
+};
 
-export type Project = {
+/** A product screenshot. Width and height are the file's pixels, so the page can reserve space. */
+export type Shot = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+/** A titled list in a case study, such as "What I did". */
+export type Section = {
+  heading: string;
+  items: string[];
+};
+
+export type Job = {
   id: string;
-  title: string;
+  company: string;
   role: string;
-  /** One sentence, shown on the poster's plaque and in the list. */
+  /** For example "Apr 2024 – Jan 2025". */
+  period: string;
+  /** How Mauro got there, when an agency placed him, or null. */
+  via: string | null;
+  /** One or two sentences, shown first. */
   summary: string;
-  built: string[];
-  decisions: string[];
+  sections: Section[];
+  /** Empty when the CV doesn't say; the page then leaves it out. */
   stack: string[];
-  /** Null until Mauro writes it; the page then leaves the section out. */
-  hardest: string | null;
-  tone: Tone;
+  /** Null for freelance work: the print is set in type instead. */
+  logo: Logo | null;
+  shots: Shot[];
+};
+
+/** The panel about Mauro and about how this gallery was built. */
+export type About = {
+  name: string;
+  headline: string;
+  lede: string;
+  education: string;
+  sections: Section[];
+  stack: string[];
+  links: { label: string; href: string }[];
 };
 
 export type Painting = {

@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, type CSSProperties } from "react";
+import { AboutPanelBody } from "./AboutPanelBody";
+import { JobPanelBody } from "./JobPanelBody";
 import { PANEL } from "./logic/panel";
 import { PaintingPanelBody } from "./PaintingPanelBody";
 import type { PieceContent } from "./pieces";
-import { ProjectPanelBody } from "./ProjectPanelBody";
 import "./panel.css";
 
 type Props = {
@@ -18,8 +19,8 @@ const panelSize = {
 } as CSSProperties;
 
 /**
- * The case study or painting label, in a native modal dialog: it traps focus,
- * closes with Escape, and gives focus back to where it was.
+ * A job, a painting's label or the about text, in a native modal dialog:
+ * it traps focus, closes with Escape, and gives focus back to where it was.
  */
 export function PiecePanel({ content, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -46,11 +47,9 @@ export function PiecePanel({ content, onClose }: Props) {
       <button type="button" className="panel-close" onClick={() => dialog.current?.close()}>
         Close
       </button>
-      {content.kind === "project" ? (
-        <ProjectPanelBody project={content.project} number={content.number} titleId={titleId} />
-      ) : (
-        <PaintingPanelBody painting={content.painting} titleId={titleId} />
-      )}
+      {content.kind === "job" ? <JobPanelBody job={content.job} titleId={titleId} /> : null}
+      {content.kind === "painting" ? <PaintingPanelBody painting={content.painting} titleId={titleId} /> : null}
+      {content.kind === "about" ? <AboutPanelBody about={content.about} titleId={titleId} /> : null}
     </dialog>
   );
 }

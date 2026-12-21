@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
+import { fitText, type Fitted } from "./fitText";
 import { wrapText } from "./wrapText";
 
 export type Pen = CanvasRenderingContext2D;
@@ -18,13 +19,32 @@ export function makeCanvas(width: number, height: number): { canvas: HTMLCanvasE
 export function toTexture(canvas: HTMLCanvasElement): CanvasTexture {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   return texture;
 }
 
 /** Lines of text in the pen's current font, wrapped to maxWidth. */
 export function linesOf(pen: Pen, text: string, maxWidth: number): string[] {
   return wrapText(text, maxWidth, (s) => pen.measureText(s).width);
+}
+
+/**
+ * The largest size of a font that fits text in the box (see fitText), and sets
+ * the pen to it. font builds the CSS font string for a size in pixels.
+ */
+export function fitInto(
+  pen: Pen,
+  text: string,
+  box: { width: number; maxLines: number },
+  sizes: { max: number; min: number },
+  font: (size: number) => string,
+): Fitted {
+  const fitted = fitText(text, box, sizes, (s, size) => {
+    pen.font = font(size);
+    return pen.measureText(s).width;
+  });
+  pen.font = font(fitted.size);
+  return fitted;
 }
 
 /** Draws lines from the top, at a fixed line height. Returns the y under the last line. */

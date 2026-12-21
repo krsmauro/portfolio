@@ -1,55 +1,59 @@
 import { ROOM } from "./room";
-import type { Piece } from "./types";
+import type { Piece, PieceKind, Vec3 } from "./types";
 
-const WALL_GAP = 0.03;
-// Shown larger than the real 24 x 18 in, so they read from across the room.
-const PAINTING = { width: 0.9, height: 1.2, centerY: 1.6, span: 9 };
-const POSTER = { width: 1.35, height: 1.8, centerY: 1.75, span: 5, offsetZ: -1 };
+/** What each kind of work measures on the wall, and the height of its center. */
+export const HANG: Record<PieceKind, { width: number; height: number; centerY: number }> = {
+  // The paintings are 24 x 18 in; hung about 1.3 times larger, so they read from the middle of the room.
+  painting: { width: 0.6, height: 0.8, centerY: 1.55 },
+  job: { width: 0.72, height: 0.9, centerY: 1.55 },
+  featured: { width: 2.4, height: 1.35, centerY: 1.75 },
+  about: { width: 1.2, height: 0.9, centerY: 1.6 },
+};
 
-/** count positions, evenly spaced over span, centered on 0. */
-function spread(count: number, span: number): number[] {
-  if (count === 1) return [0];
-  const step = span / (count - 1);
-  return Array.from({ length: count }, (_, i) => i * step - span / 2);
+/** Where each row of works hangs along its wall, in z: the middle and the length used. */
+const PAINTING_ROW = { middle: -0.4, span: 9.6 };
+const JOB_ROW = { middle: -0.6, span: 10.4 };
+export const ABOUT_Z = 7.4;
+
+const WEST_X = -ROOM.width / 2;
+const EAST_X = ROOM.width / 2;
+const NORTH_Z = -ROOM.depth / 2;
+
+/** count positions along z, evenly spaced over span, starting at the entrance (largest z). */
+function fromEntrance(count: number, row: { middle: number; span: number }): number[] {
+  if (count === 1) return [row.middle];
+  const step = row.span / (count - 1);
+  return Array.from({ length: count }, (_, i) => row.middle + row.span / 2 - i * step);
 }
 
-/** Paintings hang on the north wall, which faces the entrance. */
-function placePaintings(ids: string[]): Piece[] {
-  const xs = spread(ids.length, PAINTING.span);
-  const z = -ROOM.depth / 2 + WALL_GAP;
-  return ids.map((id, index) => ({
-    id,
-    kind: "painting",
-    index,
-    center: [xs[index], PAINTING.centerY, z],
-    rotationY: 0,
-    width: PAINTING.width,
-    height: PAINTING.height,
-  }));
+function piece(id: string, kind: PieceKind, index: number, center: Vec3, rotationY: number): Piece {
+  const { width, height } = HANG[kind];
+  return { id, kind, index, center, rotationY, width, height };
 }
 
-/** Projects hang on the side walls: the first half east, the rest west. */
-function placeProjects(ids: string[]): Piece[] {
-  const eastCount = Math.ceil(ids.length / 2);
-  const eastZs = spread(eastCount, POSTER.span);
-  const westZs = spread(ids.length - eastCount || 1, POSTER.span);
-  return ids.map((id, index) => {
-    const isEast = index < eastCount;
-    const z = (isEast ? eastZs[index] : westZs[index - eastCount]) + POSTER.offsetZ;
-    const x = (isEast ? 1 : -1) * (ROOM.width / 2 - WALL_GAP);
-    return {
-      id,
-      kind: "project",
-      index,
-      center: [x, POSTER.centerY, z],
-      rotationY: isEast ? -Math.PI / 2 : Math.PI / 2,
-      width: POSTER.width,
-      height: POSTER.height,
-    };
-  });
-}
+export type Hanging = {
+  /** In the order to hang them, starting at the entrance. */
+  paintings: string[];
+  /** Oldest first: the visitor walks forward in time toward the featured wall. */
+  jobs: string[];
+  featured: string;
+  about: string;
+};
 
-/** Where every work hangs. The order of the ids is the order on the walls. */
-export function layoutPieces(projectIds: string[], paintingIds: string[]): Piece[] {
-  return [...placePaintings(paintingIds), ...placeProjects(projectIds)];
+/**
+ * Where every work hangs. Centers sit on the wall's surface; each work faces
+ * into the room. Paintings on the west wall, jobs on the east wall, the
+ * featured work in the middle of the north wall, the about panel by the door.
+ */
+export function layoutPieces(hanging: Hanging): Piece[] {
+  const paintingZs = fromEntrance(hanging.paintings.length, PAINTING_ROW);
+  const jobZs = fromEntrance(hanging.jobs.length, JOB_ROW);
+  return [
+    piece(hanging.about, "about", 0, [EAST_X, HANG.about.centerY, ABOUT_Z], -Math.PI / 2),
+    ...hanging.jobs.map((id, i) => piece(id, "job", i, [EAST_X, HANG.job.centerY, jobZs[i]], -Math.PI / 2)),
+    piece(hanging.featured, "featured", 0, [0, HANG.featured.centerY, NORTH_Z], 0),
+    ...hanging.paintings.map((id, i) =>
+      piece(id, "painting", i, [WEST_X, HANG.painting.centerY, paintingZs[i]], Math.PI / 2),
+    ),
+  ];
 }

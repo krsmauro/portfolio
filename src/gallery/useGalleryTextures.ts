@@ -1,58 +1,88 @@
 import { useTexture } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import { SRGBColorSpace, type Texture } from "three";
+import { jobs } from "../content/jobs";
+import { legalware } from "../content/legalware";
 import { paintings } from "../content/paintings";
 import type { Piece } from "./logic/types";
 import { contentOf, type PieceContent } from "./pieces";
 import type { Theme } from "./theme";
-import { plaqueTexture, type PlaqueText } from "./textures/plaque";
-import { posterTexture } from "./textures/poster";
-import { titleWallTexture } from "./textures/titleWall";
+import { labelTexture, type LabelText } from "./textures/label";
+import { logoPrintTexture, typePrintTexture } from "./textures/print";
+import { wallTextTexture } from "./textures/wallText";
+import { WALL_TEXTS } from "./wallTexts";
+import { printAspect } from "./works/FramedPrint";
 
-const PAINTING_URLS = paintings.map((p) => `${p.image}-1024.jpg`);
+/** Every file the room shows, by key. drei's loader reports their progress to the loading bar. */
+const URLS: Record<string, string> = {
+  poster: "/legalware/legalware-poster.webp",
+  "shot:left": legalware.shots[0].src,
+  "shot:right": legalware.shots[1].src,
+  ...Object.fromEntries(paintings.map((p) => [`photo:${p.id}`, `${p.image}-1024.jpg`])),
+  ...Object.fromEntries(jobs.flatMap((j) => (j.logo ? [[`logo:${j.id}`, j.logo.src]] : []))),
+};
 
-function plaqueTextOf(content: PieceContent): PlaqueText {
-  if (content.kind === "project") {
-    return { title: content.project.title, details: [content.project.role], hint: "Click or tap to read" };
+function labelOf(content: PieceContent): LabelText | null {
+  if (content.kind === "painting") {
+    const p = content.painting;
+    return { title: p.title, details: [`${p.year} · ${p.technique}`, p.size] };
   }
-  const p = content.painting;
-  return { title: p.title, details: [`${p.year} · ${p.technique}`, p.size], hint: "Click or tap to look closer" };
+  if (content.kind === "job") return { title: content.job.company, details: [content.job.role, content.job.period] };
+  return null;
 }
 
 export type GalleryTextures = {
-  art: Map<string, Texture>;
-  plaques: Map<string, Texture>;
-  title: Texture;
+  photos: Map<string, Texture>;
+  prints: Map<string, Texture>;
+  labels: Map<string, Texture>;
+  logo: Texture;
+  shots: [Texture, Texture];
+  poster: Texture;
+  walls: Record<keyof typeof WALL_TEXTS, Texture>;
 };
 
-/**
- * Loads the painting photos (suspends until they arrive) and draws the
- * posters, plaques and title wall. Drawn textures are freed on unmount.
- */
+/** Loads the photos, logos and screenshots (suspends until they arrive), then draws prints, labels and wall text. */
 export function useGalleryTextures(pieces: Piece[], theme: Theme): GalleryTextures {
-  const photos = useTexture(PAINTING_URLS, (loaded) => {
-    for (const texture of [loaded].flat()) texture.colorSpace = SRGBColorSpace;
-  });
+  const files = useTexture(URLS) as Record<string, Texture>;
+  for (const texture of Object.values(files)) texture.colorSpace = SRGBColorSpace;
 
   const drawn = useMemo(() => {
-    const posters = new Map<string, Texture>();
-    const plaques = new Map<string, Texture>();
+    const prints = new Map<string, Texture>();
+    const labels = new Map<string, Texture>();
     for (const piece of pieces) {
       const content = contentOf(piece);
-      plaques.set(piece.id, plaqueTexture(plaqueTextOf(content), theme));
-      if (content.kind === "project") posters.set(piece.id, posterTexture(content.project, content.number, theme));
+      const label = labelOf(content);
+      if (label) labels.set(piece.id, labelTexture(label, theme));
+      if (piece.kind !== "job" || content.kind !== "job") continue;
+      const { job } = content;
+      const logo = files[`logo:${job.id}`];
+      prints.set(
+        piece.id,
+        job.logo && logo
+          ? logoPrintTexture(logo.image as HTMLImageElement, job.logo.ground, printAspect(piece), theme)
+          : typePrintTexture(job.company, job.role, printAspect(piece), theme),
+      );
     }
-    return { posters, plaques, title: titleWallTexture(theme) };
-  }, [pieces, theme]);
+    const walls = {
+      title: wallTextTexture(WALL_TEXTS.title.lines, WALL_TEXTS.title.size, WALL_TEXTS.title.align, theme),
+      paintings: wallTextTexture(WALL_TEXTS.paintings.lines, WALL_TEXTS.paintings.size, WALL_TEXTS.paintings.align, theme),
+      about: wallTextTexture(WALL_TEXTS.about.lines, WALL_TEXTS.about.size, WALL_TEXTS.about.align, theme),
+    };
+    return { prints, labels, walls };
+  }, [pieces, theme, files]);
 
   useEffect(
     () => () => {
-      for (const texture of [...drawn.posters.values(), ...drawn.plaques.values(), drawn.title]) texture.dispose();
+      for (const texture of [...drawn.prints.values(), ...drawn.labels.values(), ...Object.values(drawn.walls)]) texture.dispose();
     },
     [drawn],
   );
 
-  const art = new Map<string, Texture>(drawn.posters);
-  paintings.forEach((p, i) => art.set(p.id, photos[i]));
-  return { art, plaques: drawn.plaques, title: drawn.title };
+  return {
+    ...drawn,
+    photos: new Map(paintings.map((p) => [p.id, files[`photo:${p.id}`]])),
+    logo: files[`logo:${legalware.id}`],
+    shots: [files["shot:left"], files["shot:right"]],
+    poster: files.poster,
+  };
 }
