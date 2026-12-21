@@ -56,7 +56,7 @@ function Wall({ wall, textures, color }: { wall: WallSpec; textures: SurfaceText
         <meshStandardMaterial
           color={color}
           normalMap={textures.wallNormal}
-          normalScale={[0.12, 0.12]}
+          normalScale={[0.03, 0.03]}
           roughness={0.92}
           aoMap={shade}
         />
