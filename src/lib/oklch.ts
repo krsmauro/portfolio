@@ -1,4 +1,5 @@
-const OKLCH = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/;
+// Lightness may be a number or a percentage: the production CSS build rewrites 0.955 as 95.5%.
+const OKLCH = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)$/;
 
 function toByte(linear: number): number {
   const x = Math.min(1, Math.max(0, linear));
@@ -7,14 +8,17 @@ function toByte(linear: number): number {
 }
 
 /**
- * Converts a CSS color like "oklch(0.23 0.035 262)" to "#141d2d".
+ * Converts a CSS color like "oklch(0.23 0.035 262)" or "oklch(23% .035 262)" to "#141d2d".
  * The tokens in CSS stay the one source of color; WebGL and canvas need hex.
  * Colors outside sRGB are clipped. Throws on any other syntax.
  */
 export function oklchToHex(css: string): string {
   const match = OKLCH.exec(css.trim());
   if (!match) throw new Error(`Not an oklch() color: "${css}"`);
-  const [lightness, chroma, hueDeg] = match.slice(1).map(Number);
+  const [, rawLightness, percent, rawChroma, rawHue] = match;
+  const lightness = Number(rawLightness) / (percent ? 100 : 1);
+  const chroma = Number(rawChroma);
+  const hueDeg = Number(rawHue);
   const hue = (hueDeg * Math.PI) / 180;
   const a = chroma * Math.cos(hue);
   const b = chroma * Math.sin(hue);
