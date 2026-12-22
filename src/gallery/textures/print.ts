@@ -50,6 +50,21 @@ export function logoPrintTexture(
   return toTexture(canvas);
 }
 
+/**
+ * A picture the work made, such as a printout, matted on paper and shown
+ * whole. A picture on the same paper white shows no edge inside the window.
+ */
+export function picturePrintTexture(image: CanvasImageSource & { width: number; height: number }, aspect: number): CanvasTexture {
+  const { width, height } = sizeFor(aspect);
+  const { canvas, pen } = makeCanvas(width, height);
+  const win = drawMat(pen, width, height, PAPER_COLOR);
+  const scale = Math.min(win.w / image.width, win.h / image.height);
+  const w = image.width * scale;
+  const h = image.height * scale;
+  pen.drawImage(image, win.x + (win.w - w) / 2, win.y + (win.h - h) / 2, w, h);
+  return toTexture(canvas);
+}
+
 /** For work with no logo: the name set large in type, on an ochre ground. */
 export function typePrintTexture(name: string, line: string, aspect: number, theme: Theme): CanvasTexture {
   const { width, height } = sizeFor(aspect);

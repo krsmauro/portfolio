@@ -4,6 +4,7 @@ import { JobPanelBody } from "./JobPanelBody";
 import { PANEL } from "./logic/panel";
 import { usePanelClose, usePanelIntro } from "./motion/usePanelMotion";
 import { PaintingPanelBody } from "./PaintingPanelBody";
+import { ProjectPanelBody } from "./ProjectPanelBody";
 import type { PieceContent } from "./pieces";
 import "./panel.css";
 
@@ -20,7 +21,7 @@ const panelSize = {
 } as CSSProperties;
 
 /**
- * A job, a painting's label or the about text, in a native modal dialog:
+ * A job, a painting's label, a project or the about text, in a native modal dialog:
  * it traps focus, closes with Escape, and gives focus back to where it was.
  * It slides out before it closes.
  */
@@ -62,6 +63,7 @@ export function PiecePanel({ content, onClose }: Props) {
       </button>
       {content.kind === "job" ? <JobPanelBody job={content.job} titleId={titleId} /> : null}
       {content.kind === "painting" ? <PaintingPanelBody painting={content.painting} titleId={titleId} /> : null}
+      {content.kind === "project" ? <ProjectPanelBody project={content.project} titleId={titleId} /> : null}
       {content.kind === "about" ? <AboutPanelBody about={content.about} titleId={titleId} /> : null}
     </dialog>
   );
