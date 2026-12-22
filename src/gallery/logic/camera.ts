@@ -2,15 +2,20 @@ import { forwardOf } from "./angles";
 import { ROOM } from "./room";
 import type { Pose, Vec2, Vec3 } from "./types";
 
-const FOLLOW = { back: 3.4, height: 2.2, ahead: 1.2, lookHeight: 1.3 };
+const FOLLOW = { back: 3.4, height: 2.2, ahead: 1.2, lookHeight: 1.3, shoulder: 0.6 };
 const EYE_MARGIN = 0.25;
 
-/** Third person: behind and above the figure, looking a little ahead of it. */
+/**
+ * Third person, over the right shoulder: behind, above and a little to the
+ * right of the figure, so it stands left of center instead of hiding the view.
+ */
 export function followPose(position: Vec2, heading: number): Pose {
   const f = forwardOf(heading);
+  // The figure's right, seen from behind it.
+  const side = { x: -f.z * FOLLOW.shoulder, z: f.x * FOLLOW.shoulder };
   return {
-    eye: [position.x - f.x * FOLLOW.back, FOLLOW.height, position.z - f.z * FOLLOW.back],
-    target: [position.x + f.x * FOLLOW.ahead, FOLLOW.lookHeight, position.z + f.z * FOLLOW.ahead],
+    eye: [position.x - f.x * FOLLOW.back + side.x, FOLLOW.height, position.z - f.z * FOLLOW.back + side.z],
+    target: [position.x + f.x * FOLLOW.ahead + side.x, FOLLOW.lookHeight, position.z + f.z * FOLLOW.ahead + side.z],
   };
 }
 

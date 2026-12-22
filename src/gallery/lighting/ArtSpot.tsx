@@ -15,7 +15,7 @@ type Props = {
   isLit?: boolean;
 };
 
-const SPOT_COLOR = "#ffeed6";
+const SPOT_COLOR = "#fff6ea";
 const CAN = { radius: 0.042, length: 0.17 };
 
 /**

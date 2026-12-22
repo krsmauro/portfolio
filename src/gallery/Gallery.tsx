@@ -1,7 +1,7 @@
 import { PerformanceMonitor, useProgress } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, use, useCallback, useEffect, useRef, useState } from "react";
-import { AgXToneMapping } from "three";
+import { NeutralToneMapping } from "three";
 import { LoadingScreen } from "../LoadingScreen";
 import { galleryFontsReady } from "./fonts";
 import { GalleryHud } from "./GalleryHud";
@@ -18,7 +18,7 @@ type Props = {
 };
 
 // Kept outside the component: R3F applies these again whenever the object changes.
-const GL = { toneMapping: AgXToneMapping, toneMappingExposure: 1.05 };
+const GL = { toneMapping: NeutralToneMapping, toneMappingExposure: 1.05 };
 const CAMERA = { fov: 50, near: 0.05, far: 60 };
 
 type LoadingProps = { isLeaving: boolean; onGone: () => void; onSkip: () => void };

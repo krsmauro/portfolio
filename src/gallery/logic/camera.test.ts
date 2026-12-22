@@ -22,6 +22,18 @@ describe("followPose", () => {
     expect(target[2]).toBeLessThan(2);
   });
 
+  it("looks over the figure's right shoulder, so the figure stands left of center", () => {
+    for (const heading of [0, 1.1, -2.4]) {
+      const figure = { x: 0.5, z: 1.5 };
+      const { eye, target } = followPose(figure, heading);
+      // The view's right, on the floor: the look direction turned a quarter to the right.
+      const look = { x: target[0] - eye[0], z: target[2] - eye[2] };
+      const right = { x: -look.z, z: look.x };
+      const across = (figure.x - eye[0]) * right.x + (figure.z - eye[2]) * right.z;
+      expect(across).toBeLessThan(0);
+    }
+  });
+
   it("keeps the camera inside the room when the figure backs into a wall", () => {
     const pose = keepEyeInRoom(followPose({ x: 1, z: ROOM.radius - 1.2 }, 0.3));
     expect(Math.hypot(pose.eye[0], pose.eye[2])).toBeLessThanOrEqual(ROOM.radius - 0.25 + 1e-9);

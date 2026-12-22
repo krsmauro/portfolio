@@ -3,8 +3,8 @@ import { OCULUS, ROOM } from "../logic/room";
 
 type Props = { isLowPower: boolean };
 
-const WARM_WHITE = "#fff4e2";
-const BOUNCE = "#efe6d8";
+const WARM_WHITE = "#fffaf2";
+const BOUNCE = "#efebe5";
 /** High and a little toward the door, so shadows fall ahead of a visitor walking in. */
 const SUN: [number, number, number] = [0.6, 10, 6];
 const SHADOW_REACH = ROOM.radius + 1.5;
