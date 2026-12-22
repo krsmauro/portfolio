@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { DoubleSide, type Group, Object3D, Vector3 } from "three";
+import { DoubleSide, type Group, Object3D, type SpotLight, Vector3 } from "three";
+import { useGlow } from "../motion/useHoverMotion";
 import type { Vec3 } from "../logic/types";
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
   /** Half the size of what it lights, in meters; sets the beam's width. */
   radius: number;
   intensity?: number;
+  /** Brighter while its work has the pointer or focus. */
+  isLit?: boolean;
 };
 
 const SPOT_COLOR = "#ffeed6";
@@ -19,8 +22,10 @@ const CAN = { radius: 0.042, length: 0.17 };
  * A track spotlight, as galleries use: a black can on a short stem, aimed at
  * one work, with a soft-edged warm beam. No shadow, which keeps it cheap.
  */
-export function ArtSpot({ from, to, radius, intensity = 30 }: Props) {
+export function ArtSpot({ from, to, radius, intensity = 30, isLit = false }: Props) {
   const can = useRef<Group>(null);
+  const light = useRef<SpotLight>(null);
+  useGlow(light, intensity, isLit);
   const target = useMemo(() => {
     const object = new Object3D();
     object.position.set(...to);
@@ -54,6 +59,7 @@ export function ArtSpot({ from, to, radius, intensity = 30 }: Props) {
       </group>
       <primitive object={target} />
       <spotLight
+        ref={light}
         position={from}
         target={target}
         color={SPOT_COLOR}

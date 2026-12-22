@@ -21,9 +21,11 @@ type Props = {
 const GL = { toneMapping: AgXToneMapping, toneMappingExposure: 1.05 };
 const CAMERA = { fov: 50, near: 0.05, far: 60 };
 
-function GalleryLoading({ onSkip }: { onSkip: () => void }) {
+type LoadingProps = { isLeaving: boolean; onGone: () => void; onSkip: () => void };
+
+function GalleryLoading(props: LoadingProps) {
   const { progress } = useProgress();
-  return <LoadingScreen progress={progress} onSkip={onSkip} />;
+  return <LoadingScreen progress={progress} {...props} />;
 }
 
 /** The 3D room, with its controls and the panel. Its code loads after the first paint. */
@@ -35,8 +37,11 @@ export default function Gallery({ onExit }: Props) {
   const [dpr, setDpr] = useState(maxDpr);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [isReady, setReady] = useState(false);
+  const [isCurtainUp, setCurtainUp] = useState(false);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
   const closePanel = useCallback(() => setFocusedId(null), []);
   const markReady = useCallback(() => setReady(true), []);
+  const liftCurtain = useCallback(() => setCurtainUp(true), []);
   const focused = focusedId ? findPiece(focusedId) : null;
   const stage = useRef<HTMLDivElement>(null);
 
@@ -50,19 +55,27 @@ export default function Gallery({ onExit }: Props) {
         tabIndex={-1}
         className="gallery-canvas"
         role="img"
-        aria-label="A gallery room. Paintings hang on the left wall, framed logos of six jobs on the right, and a video of Legalware plays on the far wall. Every work is also in the Works menu."
+        aria-label="A round gallery room. Paintings hang on the left, framed logos of five jobs on the right, then a small screen playing a video of Legalware. Every work is also in the Works menu."
       >
         <Canvas shadows="percentage" dpr={dpr} gl={GL} camera={CAMERA}>
           <color attach="background" args={[theme.ink]} />
           <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(maxDpr)} />
           <Suspense fallback={null}>
-            <Scene theme={theme} focusedId={focusedId} isLowPower={lowPower} onSelect={setFocusedId} onReady={markReady} />
+            <Scene
+              theme={theme}
+              focusedId={focusedId}
+              isLowPower={lowPower}
+              onSelect={setFocusedId}
+              highlightId={highlightId}
+              onHighlight={setHighlightId}
+              onReady={markReady}
+            />
           </Suspense>
         </Canvas>
       </div>
-      <GalleryHud onSelect={setFocusedId} onExit={onExit} />
+      <GalleryHud isReady={isReady} onSelect={setFocusedId} onHighlight={setHighlightId} onExit={onExit} />
       {focused ? <PiecePanel content={contentOf(focused)} onClose={closePanel} /> : null}
-      {isReady ? null : <GalleryLoading onSkip={onExit} />}
+      {isCurtainUp ? null : <GalleryLoading isLeaving={isReady} onGone={liftCurtain} onSkip={onExit} />}
     </div>
   );
 }

@@ -10,9 +10,10 @@ export const about: About = {
     {
       heading: "How this gallery is built",
       items: [
-        "A 3D room in React Three Fiber, with keyboard and tap-to-walk controls and camera moves in GSAP.",
+        "A 3D room in React Three Fiber, with keyboard and tap-to-walk controls.",
+        "GSAP runs the motion: the M drawing itself while the room loads, the curtain that lifts off it, the camera's sweep round the room and its flights to each work, panels and the Works menu opening in steps, spotlights that brighten under the pointer, the wipe between gallery and list, and the list's entries rising in as you scroll.",
         "The wooden mannequin and its walk are code: two-bone leg IK on a hand-tuned gait, no downloaded model.",
-        "Lit like a real gallery: a daylight ceiling, track spotlights on every work, soft shadows and a reflective wood floor.",
+        "Lit like a real gallery: a round skylight, track spotlights on every work, soft shadows and a reflective wood floor.",
         "A plain HTML list of the same content, for browsers without WebGL.",
         "Deploys from GitHub Actions to Firebase Hosting, with no stored keys.",
       ],

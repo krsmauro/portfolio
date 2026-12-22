@@ -20,11 +20,13 @@ type Props = {
   focusedId: string | null;
   isLowPower: boolean;
   onSelect: (id: string) => void;
+  highlightId: string | null;
+  onHighlight: (id: string | null) => void;
   /** Called once everything has loaded and the room is drawn. */
   onReady: () => void;
 };
 
-export function Scene({ theme, focusedId, isLowPower, onSelect, onReady }: Props) {
+export function Scene({ theme, focusedId, isLowPower, onSelect, highlightId, onHighlight, onReady }: Props) {
   const surfaces = useSurfaceTextures();
   const focused = focusedId ? findPiece(focusedId) : null;
   const { walker, walkTo, placeAt } = useWalker(WORLD, focused !== null);
@@ -46,7 +48,7 @@ export function Scene({ theme, focusedId, isLowPower, onSelect, onReady }: Props
       <Ceiling color={theme.plaster} />
       <Doorway />
       <Bench textures={surfaces} />
-      <Works theme={theme} onSelect={onSelect} />
+      <Works theme={theme} onSelect={onSelect} highlightId={highlightId} onHighlight={onHighlight} />
       <Mannequin walker={walker} textures={surfaces} isHidden={focused !== null} />
       <CameraRig walker={walker} focused={focused} />
     </>

@@ -30,18 +30,28 @@
   background: var(--ink-soft);
 }
 
+/* GSAP sets the bar's scale as the work loads. */
 .loading-bar span {
   display: block;
   height: 100%;
   background: var(--ochre);
+  transform: scaleX(0);
   transform-origin: left;
-  transition: transform 200ms linear;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .loading-bar span {
-    transition: none;
-  }
+/* The title wall's M. GSAP draws its outline, then fills it. */
+.loading-mark {
+  width: 104px;
+  height: 104px;
+  margin-left: -10px;
+  overflow: visible;
+}
+
+.loading-mark path {
+  fill: var(--plaster);
+  stroke: var(--ochre);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
 }
 
 .loading-title {
@@ -61,4 +71,14 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
+}
+
+/* The ink wipe between the gallery and the list. GSAP sweeps it across. */
+.view-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--ink);
+  visibility: hidden;
+  pointer-events: none;
 }

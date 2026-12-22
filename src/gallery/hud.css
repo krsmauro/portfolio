@@ -1,3 +1,8 @@
+/* Groups the HUD for its intro animation without boxing it in. */
+.hud-layer {
+  display: contents;
+}
+
 /* Who this is, top left, on a plaster card so it reads over any part of the room. */
 .hud-identity {
   position: absolute;

@@ -43,8 +43,11 @@ Draft by the agent, from the web design guide's template. Mauro approves or chan
 - No animation without a prefers-reduced-motion fallback
 
 ## Motion
-- One sequence in the gallery: the camera flies to a work when it's chosen, then back. GSAP, 1.1 s, `power3.inOut`. With reduced motion, the camera cuts.
-- The page itself has no scroll effects.
+- GSAP runs every animation; the timings live in `src/lib/motionConfig.ts`. UI moves stay under 0.8 s. The opening camera sweep (3.6 s) is the one long move, and any key, click or tap skips it. Only opacity, transforms and light intensity animate, so no button is ever hidden from input.
+- Loading: the title wall's M draws itself, the count and bar run up to the real progress, and the screen lifts off the room like a curtain.
+- Gallery: the camera turns once round the room and settles behind the figure while the HUD comes in: the name letter by letter, then the buttons, then the hint. Panels slide in, then the title word by word, then the rest, and slide out before they close. The Works menu staggers in and out. A work under the pointer, or whose menu item has focus, gets a brighter spotlight and eases out from the wall. Camera flights to a work: 1.1 s, `power3.inOut`.
+- Between views: an ink wipe. In the list the name rises in letter by letter and entries rise in as they scroll into view; CSS hides nothing, so the list reads fine without JavaScript.
+- With reduced motion, everything shows its end state at once and the camera cuts.
 
 ## The gallery's look
 - Room: a rotunda 13 m across and 4.2 m high, with a doorway in the south. The name and headline face the door across the room. Jobs hang along the east side, oldest by the door; the latest, Legalware, is the last stop before the name wall, a small screen looping its video. Paintings hang along the west side. Every job gets the same space and light; screenshots live in the panel and the list.

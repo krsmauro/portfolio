@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import { type Ref, useRef } from "react";
 import { about } from "../content/about";
 import { jobs } from "../content/jobs";
 import { paintings } from "../content/paintings";
@@ -7,6 +7,7 @@ import { JobEntry } from "./JobEntry";
 import { Links } from "./Links";
 import { PaintingEntry } from "./PaintingEntry";
 import { Sections } from "./Sections";
+import { useListReveal } from "./useListReveal";
 
 type Props = {
   isHidden: boolean;
@@ -17,8 +18,10 @@ type Props = {
 
 /** Every job and painting as plain HTML. It needs no WebGL. */
 export function ListView({ isHidden, canShowGallery, onOpenGallery, openButtonRef }: Props) {
+  const root = useRef<HTMLElement>(null);
+  useListReveal(root, isHidden);
   return (
-    <main className="list" hidden={isHidden}>
+    <main ref={root} className="list" hidden={isHidden}>
       <Intro canShowGallery={canShowGallery} onOpenGallery={onOpenGallery} openButtonRef={openButtonRef} />
       <section aria-labelledby="work">
         <h2 className="section-title" id="work">

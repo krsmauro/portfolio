@@ -4,6 +4,7 @@ import { GalleryErrorBoundary } from "./GalleryErrorBoundary";
 import { hasWebGL } from "./lib/hasWebGL";
 import { ListView } from "./list/ListView";
 import { LoadingScreen } from "./LoadingScreen";
+import { useViewWipe } from "./useViewWipe";
 
 const Gallery = lazy(() => import("./gallery/Gallery"));
 
@@ -15,11 +16,14 @@ export function App() {
   const [canShowGallery] = useState(hasWebGL);
   const [isGalleryOpen, setGalleryOpen] = useState(canShowGallery);
   const openButtonRef = useRef<HTMLButtonElement>(null);
+  const { ref: wipeRef, wipe } = useViewWipe();
 
   function showList() {
-    flushSync(() => setGalleryOpen(false));
-    window.scrollTo(0, 0);
-    openButtonRef.current?.focus();
+    wipe(() => {
+      flushSync(() => setGalleryOpen(false));
+      window.scrollTo(0, 0);
+      openButtonRef.current?.focus();
+    });
   }
 
   return (
@@ -27,7 +31,7 @@ export function App() {
       <ListView
         isHidden={isGalleryOpen}
         canShowGallery={canShowGallery}
-        onOpenGallery={() => setGalleryOpen(true)}
+        onOpenGallery={() => wipe(() => setGalleryOpen(true))}
         openButtonRef={openButtonRef}
       />
       {isGalleryOpen ? (
@@ -37,6 +41,7 @@ export function App() {
           </Suspense>
         </GalleryErrorBoundary>
       ) : null}
+      <div ref={wipeRef} className="view-wipe" aria-hidden="true" />
     </>
   );
 }

@@ -1,22 +1,21 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { gsap } from "gsap";
-import { useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { PerspectiveCamera } from "three";
 import { prefersReducedMotion } from "../lib/motion";
 import { dampPose, followPose, keepEyeInRoom, mixPose } from "./logic/camera";
 import { focusPose } from "./logic/focus";
-import { ROOM } from "./logic/room";
 import { fovFor } from "./logic/fov";
 import { viewFor } from "./logic/panel";
+import { sweepPose } from "./logic/sweep";
 import type { Piece, Pose, Walker } from "./logic/types";
+import { type CameraMode, useOpeningSweep } from "./motion/useOpeningSweep";
 
 type Props = {
   walker: RefObject<Walker>;
   focused: Piece | null;
 };
 
-/** High in the doorway, looking across the room at the title wall. The camera glides down from here. */
-const ENTRANCE: Pose = { eye: [0, 3.0, ROOM.radius - 0.35], target: [0, 2.2, -ROOM.radius] };
 const FOLLOW_LAMBDA = 3.5;
 const FLY_SECONDS = 1.1;
 
@@ -25,14 +24,17 @@ function followGoal(w: Walker): Pose {
 }
 
 /**
- * Follows the figure from behind. When a work is chosen, GSAP flies the
- * camera to it; when it's closed, back to the figure. Reduced motion cuts.
+ * Opens with a sweep round the room, then follows the figure from behind.
+ * When a work is chosen, GSAP flies the camera to it; when it's closed, back
+ * to the figure. Reduced motion cuts.
  */
 export function CameraRig({ walker, focused }: Props) {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
-  const pose = useRef<Pose>(prefersReducedMotion() ? followGoal(walker.current) : ENTRANCE);
-  const mode = useRef<"follow" | "fly" | "hold">("follow");
+  const pose = useRef<Pose>(prefersReducedMotion() ? followGoal(walker.current) : sweepPose(0));
+  const mode = useRef<CameraMode>(prefersReducedMotion() ? "follow" : "intro");
+  const goal = useCallback(() => followGoal(walker.current), [walker]);
+  useOpeningSweep(pose, mode, goal);
 
   // Runs before the effect below, which reads the camera's fov.
   useEffect(() => {
@@ -42,7 +44,8 @@ export function CameraRig({ walker, focused }: Props) {
   }, [camera, size]);
 
   useEffect(() => {
-    if (!focused && mode.current === "follow") return;
+    // Nothing to fly back from unless a work was open.
+    if (!focused && (mode.current === "follow" || mode.current === "intro")) return;
     const fov = camera instanceof PerspectiveCamera ? camera.fov : 50;
     const focusGoal = focused ? focusPose(focused, viewFor(size.width, size.height, fov)) : null;
     const start = pose.current;
