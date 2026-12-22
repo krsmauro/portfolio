@@ -8,6 +8,7 @@ type Props = {
   titleId: string;
 };
 
+/** A job in the side panel, in the same order for every job; screenshots, when there are any, come last. */
 export function JobPanelBody({ job, titleId }: Props) {
   return (
     <>
@@ -16,8 +17,8 @@ export function JobPanelBody({ job, titleId }: Props) {
       <p className="panel-role">{job.role}</p>
       {job.via ? <p className="panel-via">{job.via}</p> : null}
       <p>{job.summary}</p>
-      {job.shots.length > 0 ? <Shots shots={job.shots} credit={SHOTS_CREDIT} /> : null}
       <Sections sections={job.sections} stack={job.stack} headingLevel={3} />
+      {job.shots.length > 0 ? <Shots shots={job.shots} credit={SHOTS_CREDIT} /> : null}
     </>
   );
 }
