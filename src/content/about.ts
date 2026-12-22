@@ -1,6 +1,6 @@
 import type { About } from "./types";
 
-// DRAFT for review. Facts from Mauro's CV; the gallery lines describe this repo.
+// Facts from Mauro's CV; the gallery lines describe this repo.
 export const about: About = {
   name: "Mauro Kraus",
   headline: "Front-end engineer and painter, Bogotá",

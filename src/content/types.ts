@@ -57,6 +57,6 @@ export type Painting = {
   size: string;
   /** Path without the width suffix, for example "/paintings/low-tide". */
   image: string;
-  /** What the picture shows, for people who can't see it. Draft; Mauro approves. */
+  /** What the picture shows, for people who can't see it. */
   alt: string;
 };

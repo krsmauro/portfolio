@@ -20,7 +20,7 @@ function at(angle: number, y: number): Pick<WallTextSpec, "position" | "rotation
   return { position: onWall(angle, y, ON_WALL), rotationY: facingCenter(angle) };
 }
 
-// DRAFT copy for Mauro to approve: the words painted on the walls.
+// The words painted on the walls.
 export const WALL_TEXTS = {
   title: {
     lines: [

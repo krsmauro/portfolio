@@ -1,7 +1,5 @@
 # Design brief: portfolio
 
-Draft by the agent, from the web design guide's template. Mauro approves or changes it.
-
 ## Purpose and audience
 - What this site must do in one sentence: show a hiring team at a creative agency, in under two minutes, that Mauro builds careful interactive front ends, and what Mauro did in each job.
 - Who visits, and what they already know: recruiters and front-end leads. They have the CV, little time, and often a phone. The gallery opens first; the list is one button away.

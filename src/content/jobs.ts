@@ -1,7 +1,7 @@
 import { legalware } from "./legalware";
 import type { Job } from "./types";
 
-// DRAFT for review. Written only from Mauro's CV (Profile.pdf). Where the CV
+// Written only from Mauro's CV. Where the CV
 // names no stack, the stack is empty on purpose and the page leaves it out.
 // The logo on each print is where the work happened; an agency that placed
 // Mauro there is named in "via". Logos are trademarks of their owners.

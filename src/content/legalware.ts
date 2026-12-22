@@ -1,9 +1,6 @@
 import type { Job } from "./types";
 
-// DRAFT for review. Mauro approves every line before this goes to recruiters.
-// This text follows Mauro's answers of 2026-12-21: the same pattern as the
-// other jobs, one summary sentence and one "What I did" list. Sources: his CV
-// (Profile.pdf, the Rops.io and Remoti entries) and his account of the
+// Sources: Mauro's CV (the Rops.io and Remoti entries) and his account of the
 // analytics dashboards. Screenshots, video and logo: public material from
 // legalware.ai, with fictional demo data.
 export const legalware: Job = {
