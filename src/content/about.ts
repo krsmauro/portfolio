@@ -4,7 +4,7 @@ import type { About } from "./types";
 export const about: About = {
   name: "Mauro Kraus",
   headline: "Front-end engineer and painter, Bogotá",
-  lede: "I build web products end to end. Since spring 2026 I've been the only engineer on Legalware, by Rops.io, used by 70+ US law firms. I also paint, and this site shows both kinds of work.",
+  lede: "I build web products end to end. I also paint, and this site shows both kinds of work.",
   education: "Bachelor's degree in economics, Universidad de Manizales (2017–2024).",
   sections: [
     {
