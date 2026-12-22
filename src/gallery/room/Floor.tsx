@@ -20,7 +20,9 @@ export function Floor({ textures, isLowPower, onFloorClick }: Props) {
   const { floorColor, floorNormal, floorRough } = textures;
 
   useLayoutEffect(() => {
-    for (const texture of [floorColor, floorNormal, floorRough]) texture.repeat.set(ROOM.width / TILE, ROOM.depth / TILE);
+    // A circle's uv runs 0 to 1 across its whole width.
+    const repeat = (ROOM.radius * 2) / TILE;
+    for (const texture of [floorColor, floorNormal, floorRough]) texture.repeat.set(repeat, repeat);
   }, [floorColor, floorNormal, floorRough]);
 
   function handleClick(event: ThreeEvent<MouseEvent>) {
@@ -30,7 +32,7 @@ export function Floor({ textures, isLowPower, onFloorClick }: Props) {
 
   return (
     <mesh rotation-x={-Math.PI / 2} receiveShadow onClick={handleClick}>
-      <planeGeometry args={[ROOM.width, ROOM.depth]} />
+      <circleGeometry args={[ROOM.radius, 128]} />
       <MeshReflectorMaterial
         map={floorColor}
         normalMap={floorNormal}

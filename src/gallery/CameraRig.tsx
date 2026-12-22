@@ -5,6 +5,7 @@ import { PerspectiveCamera } from "three";
 import { prefersReducedMotion } from "../lib/motion";
 import { dampPose, followPose, keepEyeInRoom, mixPose } from "./logic/camera";
 import { focusPose } from "./logic/focus";
+import { ROOM } from "./logic/room";
 import { fovFor } from "./logic/fov";
 import { viewFor } from "./logic/panel";
 import type { Piece, Pose, Walker } from "./logic/types";
@@ -14,8 +15,8 @@ type Props = {
   focused: Piece | null;
 };
 
-/** High in the doorway, looking down the room at the far wall. The camera glides down from here. */
-const ENTRANCE: Pose = { eye: [0, 3.2, 8.6], target: [0, 2.4, -9] };
+/** High in the doorway, looking across the room at the title wall. The camera glides down from here. */
+const ENTRANCE: Pose = { eye: [0, 3.0, ROOM.radius - 0.35], target: [0, 2.2, -ROOM.radius] };
 const FOLLOW_LAMBDA = 3.5;
 const FLY_SECONDS = 1.1;
 

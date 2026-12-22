@@ -6,7 +6,7 @@ import { spotFor } from "../logic/spot";
 import type { Piece } from "../logic/types";
 import { usePointerCursor } from "../usePointerCursor";
 import { frameGeometry } from "./geometry";
-import { labelBeside, WallLabel } from "./WallLabel";
+import { labelBeside, labelReach, WallLabel } from "./WallLabel";
 
 type Props = {
   piece: Piece;
@@ -28,7 +28,7 @@ export function FramedPrint({ piece, print, label, onSelect }: Props) {
   const cursor = usePointerCursor();
   const frame = useMemo(() => frameGeometry(piece.width, piece.height, MOULDING.width, MOULDING.depth), [piece]);
   useEffect(() => () => frame.dispose(), [frame]);
-  const aim = useMemo(() => spotFor(piece.center, piece.rotationY), [piece.center, piece.rotationY]);
+  const aim = useMemo(() => spotFor(piece.center, piece.rotationY, labelReach(piece.width)), [piece]);
   const inner: [number, number] = [piece.width - MOULDING.width * 2, piece.height - MOULDING.width * 2];
 
   function handleClick(event: ThreeEvent<MouseEvent>) {
@@ -50,9 +50,9 @@ export function FramedPrint({ piece, print, label, onSelect }: Props) {
           <planeGeometry args={inner} />
           <meshStandardMaterial color="#ffffff" transparent opacity={0.07} roughness={0.03} envMapIntensity={3} depthWrite={false} />
         </mesh>
-        <WallLabel texture={label} position={labelBeside(piece.width, piece.center[1])} />
+        <WallLabel texture={label} {...labelBeside(piece.width, piece.center[1])} />
       </group>
-      <ArtSpot from={aim.from} to={aim.to} radius={Math.max(piece.width, piece.height) / 2} intensity={30} />
+      <ArtSpot from={aim.from} to={aim.to} radius={Math.max(piece.width, piece.height) / 2 + labelReach(piece.width)} intensity={30} />
     </>
   );
 }

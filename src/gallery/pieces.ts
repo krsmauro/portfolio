@@ -13,11 +13,11 @@ export type PieceContent =
 
 export const ABOUT_ID = "about";
 
-/** Every work in the room, placed on its wall. Jobs hang oldest first, toward the featured one. */
+/** Every work in the room, placed on the wall. Jobs hang oldest first; the latest plays as a video. */
 export const galleryPieces: Piece[] = layoutPieces({
   paintings: paintings.map((p) => p.id),
-  jobs: jobs.filter((j) => j.id !== legalware.id).map((j) => j.id).reverse(),
-  featured: legalware.id,
+  jobs: jobs.map((j) => j.id).reverse(),
+  screen: legalware.id,
   about: ABOUT_ID,
 });
 

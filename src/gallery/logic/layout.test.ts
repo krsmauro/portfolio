@@ -1,69 +1,81 @@
 import { describe, expect, it } from "vitest";
 import { normalOf } from "./focus";
-import { HANG, layoutPieces } from "./layout";
-import { ROOM } from "./room";
+import { ARC, layoutPieces } from "./layout";
+import { wallGap } from "./ring";
+import { DOOR, ROOM } from "./room";
 import type { Piece } from "./types";
 
 const hanging = {
   paintings: ["p1", "p2", "p3", "p4"],
   jobs: ["oldest", "j2", "j3", "j4", "newest"],
-  featured: "featured",
+  screen: "newest",
   about: "about",
 };
 const pieces = layoutPieces(hanging);
-const ofKind = (kind: Piece["kind"]) => pieces.filter((p) => p.kind === kind);
+const angleOf = (p: Piece) => Math.atan2(p.center[0], p.center[2]);
+const distanceOf = (p: Piece) => Math.hypot(p.center[0], p.center[2]);
+const ofKind = (kinds: Piece["kind"][]) => pieces.filter((p) => kinds.includes(p.kind));
 
 describe("layoutPieces", () => {
   it("places every work exactly once", () => {
     const ids = pieces.map((p) => p.id).sort();
-    expect(ids).toEqual(["about", "featured", "j2", "j3", "j4", "newest", "oldest", "p1", "p2", "p3", "p4"]);
+    expect(ids).toEqual(["about", "j2", "j3", "j4", "newest", "oldest", "p1", "p2", "p3", "p4"]);
   });
 
-  it("hangs the paintings on the west wall, facing into the room", () => {
-    for (const p of ofKind("painting")) {
-      expect(p.center[0]).toBeCloseTo(-ROOM.width / 2);
-      expect(normalOf(p.rotationY).x).toBeCloseTo(1);
+  it("hangs each flat work out from the curved wall just enough for its edges to touch it", () => {
+    for (const p of pieces) {
+      const inset = p.kind === "about" ? 0 : wallGap(p.width / 2);
+      expect(distanceOf(p)).toBeCloseTo(ROOM.radius - inset);
     }
   });
 
-  it("hangs the jobs on the east wall, oldest by the entrance, moving toward the far wall", () => {
-    const jobs = ofKind("job");
-    expect(jobs.map((p) => p.id)).toEqual(hanging.jobs);
-    for (const p of jobs) expect(normalOf(p.rotationY).x).toBeCloseTo(-1);
-    for (let i = 1; i < jobs.length; i += 1) expect(jobs[i].center[2]).toBeLessThan(jobs[i - 1].center[2]);
-  });
-
-  it("puts the featured work in the middle of the far wall, facing the door", () => {
-    const [featured] = ofKind("featured");
-    expect(featured.center[0]).toBe(0);
-    expect(featured.center[2]).toBeCloseTo(-ROOM.depth / 2);
-    expect(normalOf(featured.rotationY).z).toBeCloseTo(1);
-  });
-
-  it("puts the about panel by the entrance, before the first job", () => {
-    const [about] = ofKind("about");
-    expect(about.center[2]).toBeGreaterThan(ofKind("job")[0].center[2]);
-  });
-
-  it("keeps every work inside its wall and between floor and ceiling", () => {
+  it("turns every work to face the middle of the room", () => {
     for (const p of pieces) {
-      const along = p.kind === "featured" ? Math.abs(p.center[0]) : Math.abs(p.center[2]);
-      const wallHalf = p.kind === "featured" ? ROOM.width / 2 : ROOM.depth / 2;
-      expect(along + p.width / 2).toBeLessThan(wallHalf - 0.5);
+      const n = normalOf(p.rotationY);
+      expect(n.x).toBeCloseTo(-p.center[0] / distanceOf(p));
+      expect(n.z).toBeCloseTo(-p.center[2] / distanceOf(p));
+    }
+  });
+
+  it("hangs the jobs up the east side in time order, the newest as the screen nearest the title", () => {
+    const jobs = ofKind(["job", "screen"]);
+    expect(jobs.map((p) => p.id)).toEqual(hanging.jobs);
+    for (const p of jobs) expect(p.center[0]).toBeGreaterThan(0);
+    for (let i = 1; i < jobs.length; i += 1) expect(angleOf(jobs[i])).toBeGreaterThan(angleOf(jobs[i - 1]));
+    expect(jobs.at(-1)?.kind).toBe("screen");
+  });
+
+  it("hangs the paintings up the west side", () => {
+    for (const p of ofKind(["painting"])) expect(p.center[0]).toBeLessThan(0);
+  });
+
+  it("leaves wall for a label between neighbors", () => {
+    for (const row of [ofKind(["about", "job", "screen"]), ofKind(["painting"])]) {
+      for (let i = 1; i < row.length; i += 1) {
+        const arc = Math.abs(angleOf(row[i]) - angleOf(row[i - 1])) * ROOM.radius;
+        expect(arc - row[i].width / 2 - row[i - 1].width / 2).toBeGreaterThan(0.9);
+      }
+    }
+  });
+
+  it("keeps clear of the doorway and of the title wall", () => {
+    const doorHalf = DOOR.width / 2 / ROOM.radius;
+    for (const p of pieces) {
+      const half = p.width / 2 / ROOM.radius;
+      expect(Math.abs(angleOf(p)) - half).toBeGreaterThan(doorHalf + 0.15);
+      expect(ARC.title - Math.abs(angleOf(p)) - half).toBeGreaterThan(0.4);
+    }
+  });
+
+  it("hangs every work between floor and ceiling", () => {
+    for (const p of pieces) {
       expect(p.center[1] - p.height / 2).toBeGreaterThan(0.5);
       expect(p.center[1] + p.height / 2).toBeLessThan(ROOM.height - 1);
     }
   });
 
-  it("leaves room for a wall label beside each work on the same wall", () => {
-    for (const kind of ["painting", "job"] as const) {
-      const zs = ofKind(kind).map((p) => p.center[2]);
-      for (let i = 1; i < zs.length; i += 1) expect(zs[i - 1] - zs[i] - HANG[kind].width).toBeGreaterThan(1.2);
-    }
-  });
-
-  it("hangs a single painting in the middle of its row", () => {
+  it("hangs a single painting in the middle of its arc", () => {
     const single = layoutPieces({ ...hanging, paintings: ["only"] }).find((p) => p.id === "only");
-    expect(single?.center[2]).toBeCloseTo(-0.4);
+    expect(single && angleOf(single)).toBeCloseTo((ARC.paintings.from + ARC.paintings.to) / 2);
   });
 });

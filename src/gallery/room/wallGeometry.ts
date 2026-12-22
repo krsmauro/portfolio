@@ -1,39 +1,36 @@
-import { BufferAttribute, Shape, ShapeGeometry } from "three";
+import { CylinderGeometry, Float32BufferAttribute } from "three";
+
+export type WallBand = {
+  radius: number;
+  /** The band's bottom and top, in meters from the floor. */
+  from: number;
+  to: number;
+  /** Where around the room it starts and how far it runs, in radians (see ROOM). */
+  thetaStart: number;
+  thetaLength: number;
+};
 
 /**
- * A flat wall, length by height meters, standing on y = 0 and centered on
- * x = 0, with an optional doorway cut into the middle of its bottom edge.
- * uv tiles once every tile meters, for the plaster maps; uv1 runs 0 to 1
- * across the whole wall, for its shade map.
+ * A band of the round wall, to be seen from inside (draw it BackSide).
+ * uv tiles once every tile meters, for the plaster maps; uv1 runs across the
+ * band and up the whole wall height, for the shade map.
  */
-export function wallGeometry(length: number, height: number, tile: number, door?: { width: number; height: number }) {
-  const half = length / 2;
-  const shape = new Shape();
-  shape.moveTo(-half, 0);
-  if (door) {
-    shape.lineTo(-door.width / 2, 0);
-    shape.lineTo(-door.width / 2, door.height);
-    shape.lineTo(door.width / 2, door.height);
-    shape.lineTo(door.width / 2, 0);
+export function curvedWallGeometry(band: WallBand, wallHeight: number, tile: number): CylinderGeometry {
+  const { radius, from, to, thetaStart, thetaLength } = band;
+  // About 25 cm per segment keeps the curve smooth to the eye.
+  const segments = Math.max(8, Math.ceil((radius * thetaLength) / 0.25));
+  const geometry = new CylinderGeometry(radius, radius, to - from, segments, 1, true, thetaStart, thetaLength);
+  geometry.translate(0, (from + to) / 2, 0);
+  const across = geometry.getAttribute("uv");
+  const uv: number[] = [];
+  const uv1: number[] = [];
+  for (let i = 0; i < across.count; i += 1) {
+    const u = across.getX(i);
+    const y = from + across.getY(i) * (to - from);
+    uv.push((u * thetaLength * radius) / tile, y / tile);
+    uv1.push(u, y / wallHeight);
   }
-  shape.lineTo(half, 0);
-  shape.lineTo(half, height);
-  shape.lineTo(-half, height);
-  shape.closePath();
-
-  const geometry = new ShapeGeometry(shape);
-  const position = geometry.getAttribute("position");
-  const uv = new Float32Array(position.count * 2);
-  const uv1 = new Float32Array(position.count * 2);
-  for (let i = 0; i < position.count; i += 1) {
-    const x = position.getX(i);
-    const y = position.getY(i);
-    uv[i * 2] = x / tile;
-    uv[i * 2 + 1] = y / tile;
-    uv1[i * 2] = (x + half) / length;
-    uv1[i * 2 + 1] = y / height;
-  }
-  geometry.setAttribute("uv", new BufferAttribute(uv, 2));
-  geometry.setAttribute("uv1", new BufferAttribute(uv1, 2));
+  geometry.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+  geometry.setAttribute("uv1", new Float32BufferAttribute(uv1, 2));
   return geometry;
 }

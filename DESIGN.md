@@ -13,7 +13,7 @@ Draft by the agent, from the web design guide's template. Mauro approves or chan
 ## References (what to take from each)
 - Mauro's four launch paintings: take the whole palette (ink navy and gold from Storm Under Gold, the ember red from Embers at Nightfall, the ridge teal from Five Ridges at Dusk).
 - Museum wall labels: take the plaque layout (title, year, technique, size, in a small sans).
-- Real white-cube galleries: take the daylight ceiling, track spotlights on each work, pale oak floor, matted prints under glass and vinyl wall text.
+- Real white-cube galleries: take the round skylight, track spotlights on each work, pale oak floor, matted prints under glass and vinyl wall text.
 - Swiss editorial print layouts: take the left-aligned grid, the very large name and the plain rules between entries.
 - Anti-references: dark "IDE" portfolios with neon accents and terminal type, because they all look alike; glassy 3D landing pages, because the effect replaces the content.
 
@@ -47,12 +47,16 @@ Draft by the agent, from the web design guide's template. Mauro approves or chan
 - The page itself has no scroll effects.
 
 ## The gallery's look
-- Room: 14 by 18 m, 4.2 m high, a doorway in the south wall. Paintings hang on the west wall, jobs on the east wall from oldest (by the door) to newest, and Legalware fills the far wall: a screen looping its video, its logo, and two screenshots printed on aluminium.
-- Light: a daylight panel in the ceiling, an environment map built from glowing shapes (nothing downloads), one high slanted light for soft shadows, and a track spotlight with a modeled fixture on every work. AgX tone mapping.
-- Materials: oak floor with real reflections (a lower resolution on phones), smooth painted walls with darker corners (a baked shade map), skirting boards, a bench in ash and steel. Canvases have depth and painted edges; thick paint catches the light.
-- Wall text never clips: every label shrinks its type to fit.
+- Room: a rotunda 13 m across and 4.2 m high, with a doorway in the south. The name and headline face the door across the room. Jobs hang along the east side, oldest by the door; the latest, Legalware, is the last stop before the name wall, a small screen looping its video. Paintings hang along the west side. Every job gets the same space and light; screenshots live in the panel and the list.
+- Light: an oculus, a round skylight, in a flat ceiling; an environment map built from glowing shapes (nothing downloads), one high slanted light for soft shadows, and a ring track with a modeled spotlight on every work, aimed to take in its label. AgX tone mapping.
+- Materials: oak floor with real reflections (a lower resolution on phones), a smooth curved plaster wall, darker along floor and ceiling (a baked shade map) and dithered against color banding, a skirting board, a round bench in ash on a dark drum. Canvases have depth and painted edges; thick paint catches the light.
+- Flat frames hang tangent to the curved wall; wall text and labels bend or turn to lie flat on it. Wall text never clips: every label shrinks its type to fit.
+- Logos get about the same area on their mats, whatever their shape.
 - The visitor is an artist's wooden mannequin built in code: turned limbs and ball joints, a walk driven by distance walked, two-bone leg IK that keeps the planted foot still, and a soft contact shadow.
 - Phones get smaller shadow maps, reflections and pixel ratio; the pixel ratio also drops when frames slow down.
+
+## Favicon
+- The title wall's M: the real Bricolage Grotesque glyph at weight 800 in ink, on a plaster rounded square. An SVG, a 32 px PNG and a 180 px apple-touch icon.
 
 ## Constraints
 - WCAG 2.2 AA contrast; keyboard usable; works at 320px wide

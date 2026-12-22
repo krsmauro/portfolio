@@ -18,15 +18,12 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Stops the camera from backing through a wall when the figure stands near one. */
+/** Stops the camera from backing through the round wall when the figure stands near it. */
 export function keepEyeInRoom(pose: Pose): Pose {
   const [x, y, z] = pose.eye;
-  const halfW = ROOM.width / 2 - EYE_MARGIN;
-  const halfD = ROOM.depth / 2 - EYE_MARGIN;
-  return {
-    eye: [clamp(x, -halfW, halfW), clamp(y, 0.3, ROOM.height - EYE_MARGIN), clamp(z, -halfD, halfD)],
-    target: pose.target,
-  };
+  const max = ROOM.radius - EYE_MARGIN;
+  const scale = Math.min(1, max / Math.max(Math.hypot(x, z), 1e-9));
+  return { eye: [x * scale, clamp(y, 0.3, ROOM.height - EYE_MARGIN), z * scale], target: pose.target };
 }
 
 function dampVec(current: Vec3, target: Vec3, factor: number): Vec3 {

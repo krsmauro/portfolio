@@ -1,40 +1,27 @@
-import type { Box, Vec2, World } from "./types";
+import type { Circle, Vec2, World } from "./types";
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
+/** p, or the nearest point to it no farther than max from the middle of the room. */
+function inside(p: Vec2, max: number): Vec2 {
+  const d = Math.hypot(p.x, p.z);
+  return d <= max ? p : { x: (p.x / d) * max, z: (p.z / d) * max };
 }
 
-/** Moves a circle of radius r out of a box, the shortest way. */
-function pushOutOfBox(p: Vec2, r: number, b: Box): Vec2 {
-  const closestX = clamp(p.x, b.x - b.halfX, b.x + b.halfX);
-  const closestZ = clamp(p.z, b.z - b.halfZ, b.z + b.halfZ);
-  const dx = p.x - closestX;
-  const dz = p.z - closestZ;
-  const distanceSq = dx * dx + dz * dz;
-  if (distanceSq >= r * r) return p;
-  if (distanceSq > 1e-12) {
-    const d = Math.sqrt(distanceSq);
-    return { x: closestX + (dx / d) * r, z: closestZ + (dz / d) * r };
-  }
-  // The center is inside the box: leave by the nearest side.
-  const toLeft = p.x - (b.x - b.halfX);
-  const toRight = b.x + b.halfX - p.x;
-  const toBack = p.z - (b.z - b.halfZ);
-  const toFront = b.z + b.halfZ - p.z;
-  const nearest = Math.min(toLeft, toRight, toBack, toFront);
-  if (nearest === toLeft) return { x: b.x - b.halfX - r, z: p.z };
-  if (nearest === toRight) return { x: b.x + b.halfX + r, z: p.z };
-  if (nearest === toBack) return { x: p.x, z: b.z - b.halfZ - r };
-  return { x: p.x, z: b.z + b.halfZ + r };
+/** p, or the nearest point to it at least min from the obstacle's center. */
+function outside(p: Vec2, min: number, c: Circle): Vec2 {
+  const dx = p.x - c.x;
+  const dz = p.z - c.z;
+  const d = Math.hypot(dx, dz);
+  if (d >= min) return p;
+  // Exactly on the center: any way out will do; toward the door is as good as any.
+  if (d < 1e-9) return { x: c.x, z: c.z + min };
+  return { x: c.x + (dx / d) * min, z: c.z + (dz / d) * min };
 }
 
-/** The closest place to p where the figure fits: inside the walls, outside every box. */
+/** The closest place to p where the figure fits: inside the round wall, clear of every obstacle. */
 export function collide(p: Vec2, world: World): Vec2 {
   const r = world.radius;
-  let position: Vec2 = {
-    x: clamp(p.x, -world.width / 2 + r, world.width / 2 - r),
-    z: clamp(p.z, -world.depth / 2 + r, world.depth / 2 - r),
-  };
-  for (const box of world.boxes) position = pushOutOfBox(position, r, box);
+  let position = inside(p, world.roomRadius - r);
+  // Obstacles stand well inside the room, so stepping off one never crosses the wall.
+  for (const obstacle of world.obstacles) position = outside(position, obstacle.radius + r, obstacle);
   return position;
 }

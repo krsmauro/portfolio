@@ -16,10 +16,9 @@ import { printAspect } from "./works/FramedPrint";
 /** Every file the room shows, by key. drei's loader reports their progress to the loading bar. */
 const URLS: Record<string, string> = {
   poster: "/legalware/legalware-poster.webp",
-  "shot:left": legalware.shots[0].src,
-  "shot:right": legalware.shots[1].src,
   ...Object.fromEntries(paintings.map((p) => [`photo:${p.id}`, `${p.image}-1024.jpg`])),
-  ...Object.fromEntries(jobs.flatMap((j) => (j.logo ? [[`logo:${j.id}`, j.logo.src]] : []))),
+  // The latest job plays as a video, so its logo isn't printed.
+  ...Object.fromEntries(jobs.flatMap((j) => (j.logo && j.id !== legalware.id ? [[`logo:${j.id}`, j.logo.src]] : []))),
 };
 
 function labelOf(content: PieceContent): LabelText | null {
@@ -35,13 +34,11 @@ export type GalleryTextures = {
   photos: Map<string, Texture>;
   prints: Map<string, Texture>;
   labels: Map<string, Texture>;
-  logo: Texture;
-  shots: [Texture, Texture];
   poster: Texture;
   walls: Record<keyof typeof WALL_TEXTS, Texture>;
 };
 
-/** Loads the photos, logos and screenshots (suspends until they arrive), then draws prints, labels and wall text. */
+/** Loads the photos, logos and video poster (suspends until they arrive), then draws prints, labels and wall text. */
 export function useGalleryTextures(pieces: Piece[], theme: Theme): GalleryTextures {
   const files = useTexture(URLS) as Record<string, Texture>;
   for (const texture of Object.values(files)) texture.colorSpace = SRGBColorSpace;
@@ -81,8 +78,6 @@ export function useGalleryTextures(pieces: Piece[], theme: Theme): GalleryTextur
   return {
     ...drawn,
     photos: new Map(paintings.map((p) => [p.id, files[`photo:${p.id}`]])),
-    logo: files[`logo:${legalware.id}`],
-    shots: [files["shot:left"], files["shot:right"]],
     poster: files.poster,
   };
 }

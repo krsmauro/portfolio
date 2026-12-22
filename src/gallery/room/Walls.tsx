@@ -1,83 +1,72 @@
 import { useEffect, useMemo } from "react";
-import type { Texture } from "three";
+import { BackSide, DoubleSide } from "three";
 import { DOOR, ROOM } from "../logic/room";
 import { shadeMapTexture } from "../textures/shadeMap";
 import type { SurfaceTextures } from "./useSurfaceTextures";
-import { wallGeometry } from "./wallGeometry";
+import { curvedWallGeometry, type WallBand } from "./wallGeometry";
 
 type Props = {
   textures: SurfaceTextures;
   color: string;
 };
 
-const { width, depth, height } = ROOM;
+const { radius, height } = ROOM;
 const PLASTER_TILE = 3.2;
 const SKIRTING = { height: 0.075, depth: 0.014 };
+/** Half the angle the doorway takes out of the wall. */
+const DOOR_HALF = DOOR.width / 2 / radius;
 
-type WallSpec = {
-  name: string;
-  length: number;
-  position: [number, number, number];
-  rotationY: number;
-  hasDoor: boolean;
-};
-
-const WALLS: WallSpec[] = [
-  { name: "north", length: width, position: [0, 0, -depth / 2], rotationY: 0, hasDoor: false },
-  { name: "south", length: width, position: [0, 0, depth / 2], rotationY: Math.PI, hasDoor: true },
-  { name: "east", length: depth, position: [width / 2, 0, 0], rotationY: -Math.PI / 2, hasDoor: false },
-  { name: "west", length: depth, position: [-width / 2, 0, 0], rotationY: Math.PI / 2, hasDoor: false },
+const BANDS: WallBand[] = [
+  // All the way round but the doorway; theta 0 is the door.
+  { radius, from: 0, to: height, thetaStart: DOOR_HALF, thetaLength: Math.PI * 2 - DOOR_HALF * 2 },
+  // The lintel over the doorway.
+  { radius, from: DOOR.height, to: height, thetaStart: -DOOR_HALF, thetaLength: DOOR_HALF * 2 },
 ];
 
-/** Skirting boards run along the foot of a wall, except across a doorway: [start, end] along the wall. */
-function skirtingRuns(wall: WallSpec): [number, number][] {
-  const half = wall.length / 2;
-  return wall.hasDoor ? [[-half, -DOOR.width / 2], [DOOR.width / 2, half]] : [[-half, half]];
-}
+const SKIRTING_BAND: WallBand = { ...BANDS[0], radius: radius - SKIRTING.depth, from: 0, to: SKIRTING.height };
 
-function Wall({ wall, textures, color }: { wall: WallSpec; textures: SurfaceTextures; color: string }) {
-  const geometry = useMemo(
-    () => wallGeometry(wall.length, height, PLASTER_TILE, wall.hasDoor ? DOOR : undefined),
-    [wall],
-  );
-  const shade = useMemo<Texture>(() => {
-    const texture = shadeMapTexture(wall.length, height);
+/** The round plastered wall, with its doorway, a skirting board and a little shade along floor and ceiling. */
+export function Walls({ textures, color }: Props) {
+  const geometries = useMemo(() => BANDS.map((band) => curvedWallGeometry(band, height, PLASTER_TILE)), []);
+  const skirting = useMemo(() => curvedWallGeometry(SKIRTING_BAND, height, PLASTER_TILE), []);
+  // A round wall has no corners, so the shade only changes with height: a narrow map is enough.
+  const shade = useMemo(() => {
+    const texture = shadeMapTexture(1, height, false);
     texture.channel = 1;
     return texture;
-  }, [wall]);
-  useEffect(() => () => {
-    geometry.dispose();
-    shade.dispose();
-  }, [geometry, shade]);
-
-  return (
-    <group position={wall.position} rotation-y={wall.rotationY}>
-      <mesh geometry={geometry} receiveShadow>
-        <meshStandardMaterial
-          color={color}
-          normalMap={textures.wallNormal}
-          normalScale={[0.03, 0.03]}
-          roughness={0.92}
-          aoMap={shade}
-        />
-      </mesh>
-      {skirtingRuns(wall).map(([from, to]) => (
-        <mesh key={from} position={[(from + to) / 2, SKIRTING.height / 2, SKIRTING.depth / 2]} receiveShadow>
-          <boxGeometry args={[to - from, SKIRTING.height, SKIRTING.depth]} />
-          <meshStandardMaterial color={color} roughness={0.45} />
-        </mesh>
-      ))}
-    </group>
+  }, []);
+  useEffect(
+    () => () => {
+      for (const geometry of [...geometries, skirting]) geometry.dispose();
+      shade.dispose();
+    },
+    [geometries, skirting, shade],
   );
-}
 
-/** Four plastered walls with skirting boards, a doorway in the south one, darker toward the corners. */
-export function Walls({ textures, color }: Props) {
   return (
     <>
-      {WALLS.map((wall) => (
-        <Wall key={wall.name} wall={wall} textures={textures} color={color} />
+      {geometries.map((geometry) => (
+        <mesh key={geometry.uuid} geometry={geometry} receiveShadow>
+          <meshStandardMaterial
+            color={color}
+            normalMap={textures.wallNormal}
+            normalScale={[0.03, 0.03]}
+            roughness={0.92}
+            aoMap={shade}
+            side={BackSide}
+            // The wide, smooth gradients of a curved wall band visibly in 8-bit color without it.
+            dithering
+          />
+        </mesh>
       ))}
+      <mesh geometry={skirting} receiveShadow>
+        <meshStandardMaterial color={color} roughness={0.45} side={BackSide} />
+      </mesh>
+      {/* The skirting's top edge. A ring's theta 0 points east, where the wall's angle is π/2. */}
+      <mesh position-y={SKIRTING.height} rotation-x={-Math.PI / 2}>
+        <ringGeometry args={[radius - SKIRTING.depth, radius, 160, 1, DOOR_HALF - Math.PI / 2, Math.PI * 2 - DOOR_HALF * 2]} />
+        <meshStandardMaterial color={color} roughness={0.45} side={DoubleSide} />
+      </mesh>
     </>
   );
 }

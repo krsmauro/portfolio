@@ -1,5 +1,5 @@
 import type { ThreeEvent } from "@react-three/fiber";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { paintings } from "../../content/paintings";
 import { ArtSpot } from "../lighting/ArtSpot";
 import { spotFor } from "../logic/spot";
@@ -9,9 +9,11 @@ import type { Theme } from "../theme";
 import { useGalleryTextures } from "../useGalleryTextures";
 import { usePointerCursor } from "../usePointerCursor";
 import { WALL_TEXTS } from "../wallTexts";
-import { FeaturedWall } from "./FeaturedWall";
+import { ROOM } from "../logic/room";
 import { FramedPrint } from "./FramedPrint";
+import { bentPlaneGeometry } from "./geometry";
 import { PaintingWork } from "./PaintingWork";
+import { ScreenWork } from "./ScreenWork";
 import { WallText } from "./WallText";
 
 type Props = {
@@ -26,9 +28,13 @@ function need<T>(value: T | undefined, what: string): T {
   return value;
 }
 
-/** The about text by the door is wall vinyl: a spotlight shows it, and an invisible board over it takes the click. */
+const HIT_OFF_WALL = 0.006;
+
+/** The about text by the door is wall vinyl: a spotlight shows it, and an invisible sheet over it takes the click. */
 function AboutHitArea({ piece, onSelect }: { piece: Piece; onSelect: (id: string) => void }) {
   const cursor = usePointerCursor();
+  const geometry = useMemo(() => bentPlaneGeometry(piece.width, piece.height, ROOM.radius - HIT_OFF_WALL), [piece]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   function handleClick(event: ThreeEvent<MouseEvent>) {
     event.stopPropagation();
     onSelect(piece.id);
@@ -36,16 +42,17 @@ function AboutHitArea({ piece, onSelect }: { piece: Piece; onSelect: (id: string
   const spot = useMemo(() => spotFor(piece.center, piece.rotationY), [piece]);
   return (
     <>
-      <mesh position={piece.center} rotation-y={piece.rotationY} onClick={handleClick} {...cursor}>
-        <planeGeometry args={[piece.width, piece.height]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
+      <group position={piece.center} rotation-y={piece.rotationY}>
+        <mesh geometry={geometry} position-z={HIT_OFF_WALL} onClick={handleClick} {...cursor}>
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </group>
       <ArtSpot from={spot.from} to={spot.to} radius={piece.width / 2} intensity={22} />
     </>
   );
 }
 
-/** Everything on the walls: paintings, framed logos, the featured screen and the wall text. */
+/** Everything on the walls: paintings, framed logos, the screen and the wall text. */
 export function Works({ theme, onSelect }: Props) {
   const textures = useGalleryTextures(galleryPieces, theme);
   return (
@@ -67,8 +74,8 @@ export function Works({ theme, onSelect }: Props) {
           const photo = need(textures.photos.get(piece.id), `photo ${piece.id}`);
           return <PaintingWork key={piece.id} piece={piece} photo={photo} label={label} isImpasto={impasto.has(piece.id)} onSelect={onSelect} />;
         }
-        if (piece.kind === "featured") {
-          return <FeaturedWall key={piece.id} piece={piece} poster={textures.poster} logo={textures.logo} shots={textures.shots} label={label} onSelect={onSelect} />;
+        if (piece.kind === "screen") {
+          return <ScreenWork key={piece.id} piece={piece} poster={textures.poster} label={label} onSelect={onSelect} />;
         }
         const print = need(textures.prints.get(piece.id), `print ${piece.id}`);
         return <FramedPrint key={piece.id} piece={piece} print={print} label={label} onSelect={onSelect} />;

@@ -83,6 +83,15 @@
   padding-left: 1.1em;
 }
 
+/* In the list, screenshots fold away, so every job carries the same weight. */
+.entry-shots summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--ember);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
 /* Screenshots: two across in the list, one in the narrow panel. */
 .shots {
   display: grid;

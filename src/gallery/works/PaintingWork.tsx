@@ -6,7 +6,7 @@ import { spotFor } from "../logic/spot";
 import type { Piece } from "../logic/types";
 import { usePointerCursor } from "../usePointerCursor";
 import { canvasGeometry } from "./geometry";
-import { labelBeside, WallLabel } from "./WallLabel";
+import { labelBeside, labelReach, WallLabel } from "./WallLabel";
 
 type Props = {
   piece: Piece;
@@ -25,7 +25,7 @@ export function PaintingWork({ piece, photo, label, isImpasto, onSelect }: Props
   const cursor = usePointerCursor();
   const geometry = useMemo(() => canvasGeometry(piece.width, piece.height, DEPTH), [piece.width, piece.height]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  const aim = useMemo(() => spotFor(piece.center, piece.rotationY), [piece.center, piece.rotationY]);
+  const aim = useMemo(() => spotFor(piece.center, piece.rotationY, labelReach(piece.width)), [piece]);
 
   function handleClick(event: ThreeEvent<MouseEvent>) {
     event.stopPropagation();
@@ -43,9 +43,9 @@ export function PaintingWork({ piece, photo, label, isImpasto, onSelect }: Props
             bumpScale={isImpasto ? 6 : 1.5}
           />
         </mesh>
-        <WallLabel texture={label} position={labelBeside(piece.width, piece.center[1])} />
+        <WallLabel texture={label} {...labelBeside(piece.width, piece.center[1])} />
       </group>
-      <ArtSpot from={aim.from} to={aim.to} radius={Math.max(piece.width, piece.height) / 2} intensity={34} />
+      <ArtSpot from={aim.from} to={aim.to} radius={Math.max(piece.width, piece.height) / 2 + labelReach(piece.width)} intensity={34} />
     </>
   );
 }

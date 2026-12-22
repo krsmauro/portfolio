@@ -15,4 +15,9 @@ describe("wallShade", () => {
     expect(wallShade(0, 0, 14, 4.2)).toBeLessThan(wallShade(7, 0, 14, 4.2));
     expect(wallShade(14, 0, 14, 4.2)).toBeCloseTo(wallShade(0, 0, 14, 4.2));
   });
+
+  it("leaves the ends alone on a round wall, which has no corners", () => {
+    expect(wallShade(0, 2, 14, 4.2, false)).toBe(1);
+    expect(wallShade(0, 0, 14, 4.2, false)).toBeCloseTo(wallShade(7, 0, 14, 4.2));
+  });
 });

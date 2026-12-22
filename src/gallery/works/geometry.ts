@@ -1,4 +1,4 @@
-import { BoxGeometry, ExtrudeGeometry, Path, Shape } from "three";
+import { BoxGeometry, ExtrudeGeometry, Path, PlaneGeometry, Shape } from "three";
 
 /** The share of the picture that wraps around each side of a stretched canvas. */
 const EDGE = 0.012;
@@ -53,4 +53,22 @@ export function frameGeometry(width: number, height: number, moulding: number, d
     bevelSize: 0.003,
     bevelSegments: 2,
   });
+}
+
+/**
+ * A panel width by height bent onto the inside of the round wall: flat
+ * against the wall at every point, curving toward the room on both sides,
+ * facing +z at its middle. Arc length along x is kept, so text isn't stretched.
+ */
+export function bentPlaneGeometry(width: number, height: number, radius: number): PlaneGeometry {
+  const segments = Math.max(2, Math.ceil(width / 0.1));
+  const geometry = new PlaneGeometry(width, height, segments, 1);
+  const position = geometry.getAttribute("position");
+  const normal = geometry.getAttribute("normal");
+  for (let i = 0; i < position.count; i += 1) {
+    const a = position.getX(i) / radius;
+    position.setXYZ(i, radius * Math.sin(a), position.getY(i), radius * (1 - Math.cos(a)));
+    normal.setXYZ(i, -Math.sin(a), 0, Math.cos(a));
+  }
+  return geometry;
 }

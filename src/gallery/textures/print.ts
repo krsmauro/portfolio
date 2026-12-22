@@ -2,6 +2,7 @@ import type { CanvasTexture } from "three";
 import { BODY_FONT, DISPLAY_FONT } from "../fonts";
 import type { Theme } from "../theme";
 import { fitInto, makeCanvas, type Pen, toTexture } from "./canvas";
+import { logoBox } from "./logoBox";
 
 const WIDTH = 1024;
 /** The mat around the picture, as a share of the print's width. */
@@ -44,9 +45,7 @@ export function logoPrintTexture(
   const { width, height } = sizeFor(aspect);
   const { canvas, pen } = makeCanvas(width, height);
   const win = drawMat(pen, width, height, ground === "ink" ? theme.ink : PAPER_COLOR);
-  const scale = Math.min((win.w * 0.72) / image.width, (win.h * 0.42) / image.height);
-  const w = image.width * scale;
-  const h = image.height * scale;
+  const { w, h } = logoBox(image.width / image.height, win);
   pen.drawImage(image, win.x + (win.w - w) / 2, win.y + (win.h - h) / 2, w, h);
   return toTexture(canvas);
 }

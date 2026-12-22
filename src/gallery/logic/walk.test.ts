@@ -3,7 +3,7 @@ import { collide } from "./collide";
 import type { Walker, World } from "./types";
 import { stepWalker, TURN_SPEED, WALK_SPEED } from "./walk";
 
-const world: World = { width: 12, depth: 16, radius: 0.35, boxes: [{ x: 0, z: 0, halfX: 1.2, halfZ: 0.3 }] };
+const world: World = { roomRadius: 8, radius: 0.35, obstacles: [{ x: 0, z: 0, radius: 0.3 }] };
 const still = { forward: 0, turn: 0 };
 
 function walker(overrides: Partial<Walker> = {}): Walker {
@@ -60,9 +60,9 @@ describe("stepWalker", () => {
     expect(collide(end.position, world)).toEqual(end.position);
   });
 
-  it("never leaves the room, however long it walks into a wall", () => {
+  it("never leaves the room, however long it walks into the wall", () => {
     const end = run(walker({ position: { x: 3, z: 5 } }), 600, { forward: 1, turn: 0 });
-    expect(end.position.z).toBeCloseTo(-8 + 0.35);
+    expect(Math.hypot(end.position.x, end.position.z)).toBeCloseTo(8 - 0.35);
   });
 
   it("stops at the bench when it walks straight into it", () => {

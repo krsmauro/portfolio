@@ -23,8 +23,9 @@ describe("followPose", () => {
   });
 
   it("keeps the camera inside the room when the figure backs into a wall", () => {
-    const pose = keepEyeInRoom(followPose({ x: 0, z: ROOM.depth / 2 - 0.4 }, 0));
-    expect(pose.eye[2]).toBeLessThanOrEqual(ROOM.depth / 2 - 0.25);
+    const pose = keepEyeInRoom(followPose({ x: 1, z: ROOM.radius - 1.2 }, 0.3));
+    expect(Math.hypot(pose.eye[0], pose.eye[2])).toBeLessThanOrEqual(ROOM.radius - 0.25 + 1e-9);
+    expect(pose.eye[1]).toBeLessThan(ROOM.height);
   });
 });
 

@@ -3,20 +3,20 @@ export type Vec2 = { x: number; z: number };
 
 export type Vec3 = [number, number, number];
 
-/** An obstacle on the floor, such as the bench, as an axis-aligned box. */
-export type Box = { x: number; z: number; halfX: number; halfZ: number };
+/** A round obstacle on the floor, such as the bench in the middle of the room. */
+export type Circle = { x: number; z: number; radius: number };
 
-/** Everything that limits where the figure can stand. */
+/** Everything that limits where the figure can stand: the round wall and what stands inside it. */
 export type World = {
-  width: number;
-  depth: number;
+  roomRadius: number;
+  /** The figure's own radius. */
   radius: number;
-  boxes: Box[];
+  obstacles: Circle[];
 };
 
 export type Walker = {
   position: Vec2;
-  /** Radians. 0 faces -z (the paintings wall); positive turns left. */
+  /** Radians. 0 faces -z (the title wall, seen from the door); positive turns left. */
   heading: number;
   /** Where a click or tap sent the figure, or null. */
   target: Vec2 | null;
@@ -30,8 +30,8 @@ export type Input = { forward: number; turn: number };
 /** Where the camera stands and what it looks at. */
 export type Pose = { eye: Vec3; target: Vec3 };
 
-/** A job's framed logo, a painting, the featured video installation, or the about panel. */
-export type PieceKind = "job" | "painting" | "featured" | "about";
+/** A job's framed logo, a painting, a job shown as a looping video, or the about text. */
+export type PieceKind = "job" | "painting" | "screen" | "about";
 
 /** A work placed on a wall. width and height are what the camera frames. */
 export type Piece = {
