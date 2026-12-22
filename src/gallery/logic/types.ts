@@ -30,8 +30,8 @@ export type Input = { forward: number; turn: number };
 /** Where the camera stands and what it looks at. */
 export type Pose = { eye: Vec3; target: Vec3 };
 
-/** A job's framed logo, a painting, a job shown as a looping video, or the about text. */
-export type PieceKind = "job" | "painting" | "screen" | "about";
+/** A job's framed logo, a painting, a job shown as a looping video, a project's framed print, or the about text. */
+export type PieceKind = "job" | "painting" | "screen" | "project" | "about";
 
 /** A work placed on a wall. width and height are what the camera frames. */
 export type Piece = {

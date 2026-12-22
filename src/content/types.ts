@@ -37,6 +37,26 @@ export type Job = {
   shots: Shot[];
 };
 
+/** Work of Mauro's own, outside any job. It hangs as a framed print of something it made. */
+export type Project = {
+  id: string;
+  name: string;
+  year: number;
+  /** What it is, as a museum label puts it, for example "Web app". */
+  medium: string;
+  /** One or two sentences, shown first. */
+  summary: string;
+  sections: Section[];
+  stack: string[];
+  /** Where it runs. */
+  href: string;
+  /** A small picture for the list, where a job shows its logo. */
+  logo: Logo;
+  /** What the project made, matted and framed in the gallery. */
+  print: Shot;
+  shots: Shot[];
+};
+
 /** The panel about Mauro and about how this gallery was built. */
 export type About = {
   name: string;

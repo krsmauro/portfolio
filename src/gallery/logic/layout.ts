@@ -6,6 +6,8 @@ export const HANG: Record<PieceKind, { width: number; height: number; centerY: n
   // The paintings are 24 x 18 in; hung about 1.3 times larger, so they read from the middle of the room.
   painting: { width: 0.6, height: 0.8, centerY: 1.55 },
   job: { width: 0.72, height: 0.9, centerY: 1.55 },
+  // A project hangs as a framed print too, the same size as a job's.
+  project: { width: 0.72, height: 0.9, centerY: 1.55 },
   // A small screen in a thin bezel, about the size of the framed prints beside it.
   screen: { width: 1.0, height: 0.5625, centerY: 1.6 },
   about: { width: 1.2, height: 0.9, centerY: 1.6 },
@@ -14,12 +16,14 @@ export const HANG: Record<PieceKind, { width: number; height: number; centerY: n
 /**
  * Where things hang around the ring, as angles (see ROOM). Jobs run up the
  * east side from the door toward the title wall, paintings up the west side.
+ * Past the paintings, the project hangs across the room from the screen.
  */
 export const ARC = {
   about: 0.56,
   jobs: { from: 0.95, to: 2.52 },
   paintingsText: -0.56,
-  paintings: { from: -0.98, to: -2.4 },
+  paintings: { from: -0.98, to: -2.2 },
+  project: -2.52,
   title: Math.PI,
 } as const;
 
@@ -45,6 +49,8 @@ export type Hanging = {
   jobs: string[];
   /** The job shown as a looping video instead of a framed logo. */
   screen: string;
+  /** Work of Mauro's own, outside any job. */
+  project: string;
   about: string;
 };
 
@@ -56,5 +62,6 @@ export function layoutPieces(hanging: Hanging): Piece[] {
     piece(hanging.about, "about", 0, ARC.about),
     ...hanging.jobs.map((id, i) => piece(id, id === hanging.screen ? "screen" : "job", i, jobAngles[i])),
     ...hanging.paintings.map((id, i) => piece(id, "painting", i, paintingAngles[i])),
+    piece(hanging.project, "project", 0, ARC.project),
   ];
 }

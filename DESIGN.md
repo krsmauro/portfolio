@@ -30,7 +30,7 @@
 - Spacing scale: 4 / 8 / 16 / 24 / 40 / 64 / 104 px.
 - Corner radius: 2px everywhere.
 - Grid: 12 columns from 768px. Text starts on column 1 and never runs wider than 68 characters.
-- Imagery: Mauro's own paintings, photographed and cropped. Each job hangs as its company's logo, matted under glass; freelance work is set in type. Legalware shows its public video and screenshots from legalware.ai, which use a fictional demo firm. Room surfaces are CC0 scans from Poly Haven. No stock, no real client data.
+- Imagery: Mauro's own paintings, photographed and cropped. Each job hangs as its company's logo, matted under glass; freelance work is set in type. Legalware shows its public video and screenshots from legalware.ai, which use a fictional demo firm. The one side project, the bracelet tool, hangs as the pattern sheet it prints, matted under glass, with screenshots of the tool. Room surfaces are CC0 scans from Poly Haven. No stock, no real client data.
 
 ## Forbidden defaults
 - No Inter, Roboto, Arial, Space Grotesk, Satoshi or system-ui for headings
@@ -48,7 +48,7 @@
 - With reduced motion, everything shows its end state at once and the camera cuts.
 
 ## The gallery's look
-- Room: a rotunda 13 m across and 4.2 m high, with a doorway in the south. The name and headline face the door across the room. Jobs hang along the east side, oldest by the door; the latest, Legalware, is the last stop before the name wall, a small screen looping its video. Paintings hang along the west side. Every job gets the same space and light; screenshots live in the panel and the list.
+- Room: a rotunda 13 m across and 4.2 m high, with a doorway in the south. The name and headline face the door across the room. Jobs hang along the east side, oldest by the door; the latest, Legalware, is the last stop before the name wall, a small screen looping its video. Paintings hang along the west side. Past them, across the room from Legalware, hangs the bracelet tool's pattern sheet. Every job gets the same space and light; screenshots live in the panel and the list.
 - Light: an oculus, a round skylight, in a flat ceiling; an environment map built from glowing shapes (nothing downloads), one high slanted light for soft shadows, and a ring track with a modeled spotlight on every work, aimed to take in its label. Neutral tone mapping and near-white light, so logos and paintings keep their true colors.
 - Materials: oak floor with real reflections (a lower resolution on phones), a smooth curved plaster wall, darker along floor and ceiling (a baked shade map) and dithered against color banding, a skirting board, a round bench in ash on a dark drum. Canvases have depth and painted edges; thick paint catches the light.
 - Flat frames hang tangent to the curved wall; wall text and labels bend or turn to lie flat on it. Wall text never clips: every label shrinks its type to fit.

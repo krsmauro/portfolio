@@ -9,6 +9,7 @@ const hanging = {
   paintings: ["p1", "p2", "p3", "p4"],
   jobs: ["oldest", "j2", "j3", "j4", "newest"],
   screen: "newest",
+  project: "side",
   about: "about",
 };
 const pieces = layoutPieces(hanging);
@@ -19,7 +20,7 @@ const ofKind = (kinds: Piece["kind"][]) => pieces.filter((p) => kinds.includes(p
 describe("layoutPieces", () => {
   it("places every work exactly once", () => {
     const ids = pieces.map((p) => p.id).sort();
-    expect(ids).toEqual(["about", "j2", "j3", "j4", "newest", "oldest", "p1", "p2", "p3", "p4"]);
+    expect(ids).toEqual(["about", "j2", "j3", "j4", "newest", "oldest", "p1", "p2", "p3", "p4", "side"]);
   });
 
   it("hangs each flat work out from the curved wall just enough for its edges to touch it", () => {
@@ -49,8 +50,16 @@ describe("layoutPieces", () => {
     for (const p of ofKind(["painting"])) expect(p.center[0]).toBeLessThan(0);
   });
 
+  it("hangs the project past the paintings, across the room from the screen", () => {
+    const [project] = ofKind(["project"]);
+    const [screen] = ofKind(["screen"]);
+    expect(project.center[0]).toBeLessThan(0);
+    for (const p of ofKind(["painting"])) expect(Math.abs(angleOf(project))).toBeGreaterThan(Math.abs(angleOf(p)));
+    expect(angleOf(project)).toBeCloseTo(-angleOf(screen));
+  });
+
   it("leaves wall for a label between neighbors", () => {
-    for (const row of [ofKind(["about", "job", "screen"]), ofKind(["painting"])]) {
+    for (const row of [ofKind(["about", "job", "screen"]), ofKind(["painting", "project"])]) {
       for (let i = 1; i < row.length; i += 1) {
         const arc = Math.abs(angleOf(row[i]) - angleOf(row[i - 1])) * ROOM.radius;
         expect(arc - row[i].width / 2 - row[i - 1].width / 2).toBeGreaterThan(0.9);

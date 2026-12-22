@@ -123,3 +123,9 @@
   font-family: var(--font-display);
   font-weight: 600;
 }
+
+/* The way to a project that runs on the web, set like the other links. */
+.project-link {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
