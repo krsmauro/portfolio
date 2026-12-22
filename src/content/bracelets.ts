@@ -5,7 +5,7 @@ import type { Project } from "./types";
 // screenshots are of the tool, with a pattern made for them.
 export const bracelets: Project = {
   id: "bracelets",
-  name: "Bracelet patterns",
+  name: "Bracelet planner",
   year: 2026,
   medium: "Web app",
   summary:
